@@ -1,0 +1,548 @@
+---
+import '../styles/global.css';
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear Cuenta - Sendcom Notas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-gradient-to-br from-[#490f0f] via-[#690a0a] to-[#8b0000] min-h-screen flex items-center justify-center p-4">
+  
+  <!-- Contenedor principal -->
+  <div class="w-full max-w-6xl grid md:grid-cols-2 gap-8 items-center">
+    
+    <!-- Panel izquierdo - Información -->
+    <div class="hidden md:block text-white space-y-6 px-8">
+      <div class="space-y-4">
+        <h1 class="text-5xl font-bold">Bienvenido a <span class="text-red-200">Sendcom</span></h1>
+        <p class="text-xl text-red-100">Crea tu cuenta y comienza a gestionar tus notas de forma profesional</p>
+      </div>
+      
+      <div class="space-y-4 mt-8">
+        <div class="flex items-start space-x-4">
+          <div class="bg-white/10 p-3 rounded-lg">
+            <i class="fas fa-shield-alt text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-lg">Seguro y Confiable</h3>
+            <p class="text-red-100">Tus datos protegidos con encriptación de última generación</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start space-x-4">
+          <div class="bg-white/10 p-3 rounded-lg">
+            <i class="fas fa-sync-alt text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-lg">Sincronización Automática</h3>
+            <p class="text-red-100">Accede a tus notas desde cualquier dispositivo</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start space-x-4">
+          <div class="bg-white/10 p-3 rounded-lg">
+            <i class="fas fa-users text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-lg">Colaboración en Equipo</h3>
+            <p class="text-red-100">Comparte y trabaja en notas con tu equipo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho - Formulario -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8 space-y-6">
+      
+      <!-- Tabs de navegación -->
+      <div class="flex border-b border-gray-200">
+        <button 
+          id="registerTab" 
+          class="flex-1 py-3 px-4 text-center font-semibold border-b-2 border-[#690a0a] text-[#690a0a] transition-colors"
+        >
+          <i class="fas fa-user-plus mr-2"></i>Registrarse
+        </button>
+        <button 
+          id="loginTab" 
+          class="flex-1 py-3 px-4 text-center font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors"
+        >
+          <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+        </button>
+      </div>
+
+      <!-- Formulario de Registro -->
+      <div id="registerForm" class="space-y-5">
+        <div class="text-center">
+          <h2 class="text-3xl font-bold text-gray-800">Crear Cuenta</h2>
+          <p class="text-gray-500 mt-2">Completa el formulario para comenzar</p>
+        </div>
+
+        <form id="registerFormSubmit" class="space-y-4">
+          <!-- Email -->
+          <div>
+            <label for="register-email" class="block text-sm font-medium text-gray-700 mb-2">
+              Correo Electrónico
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-envelope text-gray-400"></i>
+              </div>
+              <input 
+                type="email" 
+                id="register-email" 
+                name="email"
+                class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#690a0a] focus:border-transparent outline-none transition-all"
+                placeholder="tu@email.com"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Contraseña -->
+          <div>
+            <label for="register-password" class="block text-sm font-medium text-gray-700 mb-2">
+              Contraseña
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-lock text-gray-400"></i>
+              </div>
+              <input 
+                type="password" 
+                id="register-password" 
+                name="password"
+                class="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#690a0a] focus:border-transparent outline-none transition-all"
+                placeholder="••••••••"
+                required
+              />
+              <button 
+                type="button"
+                id="toggleRegisterPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+              </button>
+            </div>
+            <!-- Requisitos de contraseña -->
+            <div id="passwordRequirements" class="mt-2 p-3 bg-gray-50 rounded-lg space-y-1 text-xs">
+              <p class="font-semibold text-gray-700 mb-2">La contraseña debe contener:</p>
+              <div id="req-length" class="flex items-center text-gray-500">
+                <i class="fas fa-circle text-xs mr-2"></i>Mínimo 8 caracteres
+              </div>
+              <div id="req-upper" class="flex items-center text-gray-500">
+                <i class="fas fa-circle text-xs mr-2"></i>Una letra mayúscula
+              </div>
+              <div id="req-lower" class="flex items-center text-gray-500">
+                <i class="fas fa-circle text-xs mr-2"></i>Una letra minúscula
+              </div>
+              <div id="req-number" class="flex items-center text-gray-500">
+                <i class="fas fa-circle text-xs mr-2"></i>Un número
+              </div>
+              <div id="req-special" class="flex items-center text-gray-500">
+                <i class="fas fa-circle text-xs mr-2"></i>Un carácter especial (@$!%*?&)
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirmar Contraseña -->
+          <div>
+            <label for="register-confirm-password" class="block text-sm font-medium text-gray-700 mb-2">
+              Confirmar Contraseña
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-lock text-gray-400"></i>
+              </div>
+              <input 
+                type="password" 
+                id="register-confirm-password" 
+                name="confirmPassword"
+                class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#690a0a] focus:border-transparent outline-none transition-all"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            <p id="passwordMatch" class="mt-1 text-xs text-gray-500"></p>
+          </div>
+
+          <!-- Mensaje de error -->
+          <div id="registerError" class="hidden p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div class="flex items-center">
+              <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+              <p class="text-sm text-red-600" id="registerErrorMessage"></p>
+            </div>
+          </div>
+
+          <!-- Mensaje de éxito -->
+          <div id="registerSuccess" class="hidden p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div class="flex items-center">
+              <i class="fas fa-check-circle text-green-600 mr-2"></i>
+              <p class="text-sm text-green-600">¡Registro exitoso! Redirigiendo...</p>
+            </div>
+          </div>
+
+          <!-- Botón de registro -->
+          <button 
+            type="submit" 
+            id="registerButton"
+            class="w-full bg-[#690a0a] hover:bg-[#8b0000] text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+          >
+            <span>Crear Cuenta</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="text-center text-sm text-gray-600">
+          ¿Ya tienes cuenta? 
+          <button id="switchToLogin" class="text-[#690a0a] hover:text-[#8b0000] font-semibold">
+            Inicia sesión aquí
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario de Login -->
+      <div id="loginForm" class="space-y-5 hidden">
+        <div class="text-center">
+          <h2 class="text-3xl font-bold text-gray-800">Iniciar Sesión</h2>
+          <p class="text-gray-500 mt-2">Accede a tu cuenta</p>
+        </div>
+
+        <form id="loginFormSubmit" class="space-y-4">
+          <!-- Email -->
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-gray-700 mb-2">
+              Correo Electrónico
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-envelope text-gray-400"></i>
+              </div>
+              <input 
+                type="email" 
+                id="login-email" 
+                name="email"
+                class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#690a0a] focus:border-transparent outline-none transition-all"
+                placeholder="tu@email.com"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Contraseña -->
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-gray-700 mb-2">
+              Contraseña
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-lock text-gray-400"></i>
+              </div>
+              <input 
+                type="password" 
+                id="login-password" 
+                name="password"
+                class="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#690a0a] focus:border-transparent outline-none transition-all"
+                placeholder="••••••••"
+                required
+              />
+              <button 
+                type="button"
+                id="toggleLoginPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mensaje de error -->
+          <div id="loginError" class="hidden p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div class="flex items-center">
+              <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+              <p class="text-sm text-red-600" id="loginErrorMessage"></p>
+            </div>
+          </div>
+
+          <!-- Botón de login -->
+          <button 
+            type="submit" 
+            id="loginButton"
+            class="w-full bg-[#690a0a] hover:bg-[#8b0000] text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+          >
+            <span>Iniciar Sesión</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between text-sm">
+          <button id="switchToRegister" class="text-[#690a0a] hover:text-[#8b0000] font-semibold">
+            ¿No tienes cuenta? Regístrate
+          </button>
+          <a href="/recuperar-contrasena" class="text-gray-600 hover:text-[#690a0a]">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5169/api/Auth";
+
+    // ========== NAVEGACIÓN ENTRE TABS ==========
+    const registerTab = document.getElementById('registerTab');
+    const loginTab = document.getElementById('loginTab');
+    const registerFormDiv = document.getElementById('registerForm');
+    const loginFormDiv = document.getElementById('loginForm');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const switchToRegister = document.getElementById('switchToRegister');
+
+    function showRegister() {
+      registerTab?.classList.add('border-[#690a0a]', 'text-[#690a0a]');
+      registerTab?.classList.remove('border-transparent', 'text-gray-400');
+      loginTab?.classList.add('border-transparent', 'text-gray-400');
+      loginTab?.classList.remove('border-[#690a0a]', 'text-[#690a0a]');
+      registerFormDiv?.classList.remove('hidden');
+      loginFormDiv?.classList.add('hidden');
+    }
+
+    function showLogin() {
+      loginTab?.classList.add('border-[#690a0a]', 'text-[#690a0a]');
+      loginTab?.classList.remove('border-transparent', 'text-gray-400');
+      registerTab?.classList.add('border-transparent', 'text-gray-400');
+      registerTab?.classList.remove('border-[#690a0a]', 'text-[#690a0a]');
+      loginFormDiv?.classList.remove('hidden');
+      registerFormDiv?.classList.add('hidden');
+    }
+
+    registerTab?.addEventListener('click', showRegister);
+    loginTab?.addEventListener('click', showLogin);
+    switchToLogin?.addEventListener('click', showLogin);
+    switchToRegister?.addEventListener('click', showRegister);
+
+    // ========== TOGGLE PASSWORD VISIBILITY ==========
+    document.getElementById('toggleRegisterPassword')?.addEventListener('click', function() {
+      const passwordInput = document.getElementById('register-password') as HTMLInputElement;
+      const icon = this.querySelector('i');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon?.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon?.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    document.getElementById('toggleLoginPassword')?.addEventListener('click', function() {
+      const passwordInput = document.getElementById('login-password') as HTMLInputElement;
+      const icon = this.querySelector('i');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon?.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon?.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    // ========== VALIDACIÓN DE CONTRASEÑA ==========
+    const registerPassword = document.getElementById('register-password') as HTMLInputElement;
+    const confirmPassword = document.getElementById('register-confirm-password') as HTMLInputElement;
+    const passwordMatch = document.getElementById('passwordMatch');
+
+    registerPassword?.addEventListener('input', function() {
+      const password = this.value;
+      
+      // Validar requisitos
+      const hasLength = password.length >= 8;
+      const hasUpper = /[A-Z]/.test(password);
+      const hasLower = /[a-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSpecial = /[@$!%*?&]/.test(password);
+
+      updateRequirement('req-length', hasLength);
+      updateRequirement('req-upper', hasUpper);
+      updateRequirement('req-lower', hasLower);
+      updateRequirement('req-number', hasNumber);
+      updateRequirement('req-special', hasSpecial);
+
+      checkPasswordMatch();
+    });
+
+    confirmPassword?.addEventListener('input', checkPasswordMatch);
+
+    function updateRequirement(id: string, isValid: boolean) {
+      const element = document.getElementById(id);
+      const icon = element?.querySelector('i');
+      
+      if (isValid) {
+        element?.classList.remove('text-gray-500');
+        element?.classList.add('text-green-600');
+        icon?.classList.replace('fa-circle', 'fa-check-circle');
+      } else {
+        element?.classList.remove('text-green-600');
+        element?.classList.add('text-gray-500');
+        icon?.classList.replace('fa-check-circle', 'fa-circle');
+      }
+    }
+
+    function checkPasswordMatch() {
+      if (confirmPassword && confirmPassword.value.length > 0) {
+        if (registerPassword.value === confirmPassword.value) {
+          passwordMatch!.textContent = '✓ Las contraseñas coinciden';
+          passwordMatch?.classList.remove('text-red-600');
+          passwordMatch?.classList.add('text-green-600');
+        } else {
+          passwordMatch!.textContent = '✗ Las contraseñas no coinciden';
+          passwordMatch?.classList.remove('text-green-600');
+          passwordMatch?.classList.add('text-red-600');
+        }
+      } else {
+        passwordMatch!.textContent = '';
+      }
+    }
+
+    // ========== REGISTRO ==========
+    document.getElementById('registerFormSubmit')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = (document.getElementById('register-email') as HTMLInputElement).value;
+      const password = (document.getElementById('register-password') as HTMLInputElement).value;
+      const confirmPasswordValue = (document.getElementById('register-confirm-password') as HTMLInputElement).value;
+
+      // Validar que las contraseñas coincidan
+      if (password !== confirmPasswordValue) {
+        showError('registerError', 'registerErrorMessage', 'Las contraseñas no coinciden');
+        return;
+      }
+
+      // Validar requisitos de contraseña
+      const hasLength = password.length >= 8;
+      const hasUpper = /[A-Z]/.test(password);
+      const hasLower = /[a-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSpecial = /[@$!%*?&]/.test(password);
+
+      if (!hasLength || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+        showError('registerError', 'registerErrorMessage', 'La contraseña no cumple con todos los requisitos');
+        return;
+      }
+
+      const button = document.getElementById('registerButton') as HTMLButtonElement;
+      button.disabled = true;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Registrando...';
+
+      try {
+        const response = await fetch(`${API_URL}/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            confirmPassword: confirmPasswordValue
+          }),
+          credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          hideError('registerError');
+          
+          // Show email verification message instead of redirecting
+          const successDiv = document.getElementById('registerSuccess');
+          successDiv?.classList.remove('hidden');
+          successDiv!.innerHTML = `
+            <i class="fas fa-envelope-circle-check text-[#690a0a] text-3xl mb-2"></i>
+            <p class="font-semibold">¡Registro exitoso!</p>
+            <p class="text-sm">Hemos enviado un correo de verificación a <strong>${data.email}</strong></p>
+            <p class="text-sm mt-2">Por favor, verifica tu email para activar tu cuenta.</p>
+          `;
+
+          // Clear form
+          registerFormElement.reset();
+          button.disabled = false;
+          button.innerHTML = '<span>Crear Cuenta</span><i class="fas fa-arrow-right ml-2"></i>';
+        } else {
+          showError('registerError', 'registerErrorMessage', data.message || 'Error al registrar usuario');
+          button.disabled = false;
+          button.innerHTML = '<span>Crear Cuenta</span><i class="fas fa-arrow-right ml-2"></i>';
+        }
+      } catch (error) {
+        showError('registerError', 'registerErrorMessage', 'Error de conexión. Verifica que el servidor esté activo.');
+        button.disabled = false;
+        button.innerHTML = '<span>Crear Cuenta</span><i class="fas fa-arrow-right ml-2"></i>';
+      }
+    });
+
+    // ========== LOGIN ==========
+    document.getElementById('loginFormSubmit')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = (document.getElementById('login-email') as HTMLInputElement).value;
+      const password = (document.getElementById('login-password') as HTMLInputElement).value;
+
+      const button = document.getElementById('loginButton') as HTMLButtonElement;
+      button.disabled = true;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Iniciando...';
+
+      try {
+        const response = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+          credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Guardar tokens y fecha de expiración
+          localStorage.setItem('accessToken', data.accessToken);
+          const expiryTime = Date.now() + (data.expiresIn * 1000);
+          localStorage.setItem('accessTokenExpiry', expiryTime.toString());
+          if (data.refreshToken) {
+            localStorage.setItem('refreshToken', data.refreshToken);
+          }
+
+          hideError('loginError');
+          window.location.href = '/dashboard';
+        } else {
+          showError('loginError', 'loginErrorMessage', data.message || 'Credenciales inválidas');
+          button.disabled = false;
+          button.innerHTML = '<span>Iniciar Sesión</span><i class="fas fa-arrow-right ml-2"></i>';
+        }
+      } catch (error) {
+        showError('loginError', 'loginErrorMessage', 'Error de conexión. Verifica que el servidor esté activo.');
+        button.disabled = false;
+        button.innerHTML = '<span>Iniciar Sesión</span><i class="fas fa-arrow-right ml-2"></i>';
+      }
+    });
+
+    // ========== UTILIDADES ==========
+    function showError(errorDivId: string, errorMessageId: string, message: string) {
+      const errorDiv = document.getElementById(errorDivId);
+      const errorMessage = document.getElementById(errorMessageId);
+      
+      if (errorDiv && errorMessage) {
+        errorMessage.textContent = message;
+        errorDiv.classList.remove('hidden');
+      }
+    }
+
+    function hideError(errorDivId: string) {
+      const errorDiv = document.getElementById(errorDivId);
+      errorDiv?.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

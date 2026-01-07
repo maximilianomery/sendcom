@@ -1,0 +1,64 @@
+<mat-toolbar color="primary" class="header">
+  <span class="brand">SendCom Dashboard</span>
+  <span class="spacer"></span>
+  <span class="user-email" *ngIf="currentUser">{{ currentUser.email }}</span>
+  <button mat-icon-button [matMenuTriggerFor]="menu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item disabled>
+      <mat-icon>person</mat-icon>
+      <span>Perfil</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>exit_to_app</mat-icon>
+      <span>Cerrar Sesión</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<div class="dashboard-container">
+  <mat-card class="welcome-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>celebration</mat-icon>
+        ¡Bienvenido a SendCom!
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Has iniciado sesión exitosamente.</p>
+      <p class="user-info" *ngIf="currentUser">
+        <strong>Usuario:</strong> {{ currentUser.email }}<br />
+        <strong>ID:</strong> {{ currentUser.id }}<br />
+        <strong>Registrado:</strong>
+        {{ currentUser.createdAt | date : "medium" }}
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="cards-grid">
+    <mat-card class="info-card">
+      <mat-card-content>
+        <mat-icon color="primary">verified_user</mat-icon>
+        <h3>Autenticación Segura</h3>
+        <p>Sistema de autenticación JWT con tokens de acceso y refresco.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="info-card">
+      <mat-card-content>
+        <mat-icon color="accent">lock</mat-icon>
+        <h3>Protección de Datos</h3>
+        <p>Contraseñas hasheadas con bcrypt y validación robusta.</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="info-card">
+      <mat-card-content>
+        <mat-icon color="warn">api</mat-icon>
+        <h3>API REST</h3>
+        <p>Backend con ASP.NET Core y frontend Angular Material.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

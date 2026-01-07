@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Solo variables CSS, sin estilos globales que interfieran con Tailwind */
+:root {
+  --primary-red: #690a0a;
+  --secondary-red: #490f0f;
+  --accent-red: #8b0000;
+}

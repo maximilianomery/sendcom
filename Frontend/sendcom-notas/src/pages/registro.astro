@@ -1,0 +1,189 @@
+---
+import "../styles/login.css";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrate - Sendcom Notas</title>
+    <link 
+      rel="stylesheet" 
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet"/>
+  </head>
+  <body>
+    <div class="container">
+      <div class="screen">
+        <div class="screen__content">
+          <form class="login" id="registerForm">
+            <h2 style="color: #fff; margin-bottom: 20px; text-align: center; font-size: 1.3rem;">Crear Cuenta</h2>
+            
+            <div class="login__field">
+              <label for="nombre" class="sr-only">Nombre Completo</label>
+              <i class="login__icon fas fa-user" aria-hidden="true"></i>
+              <input id="nombre" name="nombre" type="text" class="login__input" placeholder="Tu nombre completo" required />
+            </div>
+
+            <div class="login__field">
+              <label for="email" class="sr-only">Correo Electrónico</label>
+              <i class="login__icon fas fa-envelope" aria-hidden="true"></i>
+              <input id="email" name="email" type="email" class="login__input" placeholder="Tu correo electrónico" required />
+            </div>
+
+            <div class="login__field">
+              <label for="password" class="sr-only">Contraseña</label>
+              <i class="login__icon fas fa-lock" aria-hidden="true"></i>
+              <input id="password" name="password" type="password" class="login__input" placeholder="Contraseña (mín. 8 caracteres con mayús, núm, especial)" required />
+            </div>
+
+            <div class="password-requirements" id="passwordRequirements" style="display: none; margin-bottom: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; font-size: 0.85rem;">
+              <p style="margin: 0 0 5px 0; color: #fff;">Requisitos:</p>
+              <div id="req-length" style="color: #ff6b6b; margin: 3px 0;"><i class="fas fa-times"></i> Mínimo 8 caracteres</div>
+              <div id="req-upper" style="color: #ff6b6b; margin: 3px 0;"><i class="fas fa-times"></i> Una mayúscula</div>
+              <div id="req-lower" style="color: #ff6b6b; margin: 3px 0;"><i class="fas fa-times"></i> Una minúscula</div>
+              <div id="req-number" style="color: #ff6b6b; margin: 3px 0;"><i class="fas fa-times"></i> Un número</div>
+              <div id="req-special" style="color: #ff6b6b; margin: 3px 0;"><i class="fas fa-times"></i> Un carácter especial (@$!%*?&)</div>
+            </div>
+
+            <button type="submit" class="button login__submit">
+              <span class="button__text">Registrarse</span>
+              <i class="button__icon fas fa-check" aria-hidden="true"></i>
+            </button>               
+          </form>
+
+          <div class="login__footer">
+            <a href="/login" class="login__link">¿Ya tienes cuenta? Inicia sesión</a>
+          </div>
+
+          <div class="social-login">
+            <h3>Sendcom</h3>
+            <div class="social-icons">
+              <a href="#" class="social-login__icon fab fa-instagram" aria-label="Instagram"></a>
+              <a href="#" class="social-login__icon fab fa-facebook" aria-label="Facebook"></a>
+              <a href="#" class="social-login__icon fab fa-twitter" aria-label="Twitter"></a>
+            </div>
+          </div>
+        </div>
+        <div class="screen__background">
+          <span class="screen__background__shape screen__background__shape4"></span>
+          <span class="screen__background__shape screen__background__shape3"></span>        
+          <span class="screen__background__shape screen__background__shape2"></span>
+          <span class="screen__background__shape screen__background__shape1"></span>
+        </div>      
+      </div>
+    </div>
+
+    <script>
+      // @ts-nocheck
+      const API_URL = "http://localhost:5169";
+
+      document.getElementById("registerForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const email = (document.getElementById("email") as HTMLInputElement)?.value;
+        const password = (document.getElementById("password") as HTMLInputElement)?.value;
+        const confirmPassword = password;
+
+        if (!email || !password) {
+          alert("Por favor completa todos los campos");
+          return;
+        }
+
+        // Validar requisitos de contraseña
+        const hasMinLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSpecial = /[@$!%*?&]/.test(password);
+
+        if (!hasMinLength || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+          alert("La contraseña debe contener:\n✓ Mínimo 8 caracteres\n✓ Una mayúscula\n✓ Una minúscula\n✓ Un número\n✓ Un carácter especial (@$!%*?&)");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/api/auth/register`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email,
+              password,
+              confirmPassword,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            alert(`Error: ${data.message || "No se pudo registrar"}`);
+            return;
+          }
+
+          // Guardar SOLO el access token en localStorage (corta duración)
+          if (data.accessToken) {
+            localStorage.setItem("accessToken", data.accessToken);
+            const expiryTime = Date.now() + (data.expiresIn * 1000);
+            localStorage.setItem("accessTokenExpiry", expiryTime.toString());
+          }
+
+          // El refreshToken está en la cookie HTTP-only (seguro)
+          alert("¡Bienvenido! Tu cuenta ha sido creada exitosamente");
+          
+          // Redirigir al dashboard
+          window.location.href = "/dashboard";
+        } catch (error) {
+          console.error("Error en registro:", error);
+          const msg = error && typeof error === 'object' && 'message' in error ? error.message : String(error);
+          alert(`Error: ${msg}`);
+        }
+      });
+
+      // Mostrar requisitos de contraseña en tiempo real
+      const passwordInput = document.getElementById("password");
+      const requirementsDiv = document.getElementById("passwordRequirements");
+      
+      if (passwordInput && requirementsDiv) {
+        passwordInput.addEventListener("focus", () => {
+          requirementsDiv.style.display = "block";
+        });
+
+        passwordInput.addEventListener("input", () => {
+          const password = (passwordInput as HTMLInputElement).value;
+          const hasMinLength = password.length >= 8;
+          const hasUpper = /[A-Z]/.test(password);
+          const hasLower = /[a-z]/.test(password);
+          const hasNumber = /\d/.test(password);
+          const hasSpecial = /[@$!%*?&]/.test(password);
+
+          // Actualizar visual de requisitos
+          updateRequirement("req-length", hasMinLength);
+          updateRequirement("req-upper", hasUpper);
+          updateRequirement("req-lower", hasLower);
+          updateRequirement("req-number", hasNumber);
+          updateRequirement("req-special", hasSpecial);
+        });
+
+        passwordInput.addEventListener("blur", () => {
+          if ((passwordInput as HTMLInputElement).value === "") {
+            requirementsDiv.style.display = "none";
+          }
+        });
+      }
+
+      function updateRequirement(elementId, isMet) {
+        const element = document.getElementById(elementId);
+        if (element) {
+          element.style.color = isMet ? "#51cf66" : "#ff6b6b";
+          const icon = element.querySelector("i");
+          if (icon) {
+            icon.className = isMet ? "fas fa-check" : "fas fa-times";
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

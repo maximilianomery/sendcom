@@ -1,0 +1,329 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Roboto:wght@400;500&display=swap');
+
+:root {
+  --primary-color: rgb(0, 0, 0);   /* color institucional inicial */
+  --secondary-color: #690a0a;      /* tono complementario */
+  --accent-color: #490f0f;         /* detalles y bordes */
+  --text-color: #333333;           /* texto más legible */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;   
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+}
+
+body {
+  background: linear-gradient(90deg, var(--accent-color), var(--secondary-color));      
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: auto;
+  padding: 1rem 0;
+}
+
+.screen {       
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));     
+  position: relative;   
+  height: 600px;
+  width: 360px; 
+  box-shadow: 0px 0px 24px var(--primary-color);
+  border-radius: 8px;
+}
+
+.screen__content {
+  z-index: 1;
+  position: relative;   
+  height: 100%;
+}
+
+.screen__background {       
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  clip-path: inset(0 0 0 0);    
+}
+
+.screen__background__shape {
+  transform: rotate(45deg);
+  position: absolute;
+}
+
+/* Shapes */
+.screen__background__shape1 {
+  height: 520px;
+  width: 520px;
+  background: #FFF; 
+  top: -50px;
+  right: 120px; 
+  border-radius: 0 72px 0 0;
+}
+.screen__background__shape2 {
+  height: 220px;
+  width: 220px;
+  background: var(--secondary-color);   
+  top: -172px;
+  right: 0; 
+  border-radius: 32px;
+}
+.screen__background__shape3 {
+  height: 540px;
+  width: 190px;
+  background: linear-gradient(270deg, var(--primary-color), var(--secondary-color));
+  top: -24px;
+  right: 0; 
+  border-radius: 32px;
+}
+.screen__background__shape4 {
+  height: 400px;
+  width: 200px;
+  background: var(--primary-color); 
+  top: 420px;
+  right: 50px;  
+  border-radius: 60px;
+}
+
+/* Login form */
+.login {
+  width: 320px;
+  padding: 30px;
+  padding-top: 156px;
+}
+
+.login__field {
+  padding: 20px 0px;    
+  position: relative;   
+}
+
+.login__icon {
+  position: absolute;
+  top: 30px;
+  color: var(--primary-color);
+}
+
+.login__input {
+  border: none;
+  border-bottom: 2px solid var(--accent-color);
+  background: none;
+  padding: 10px;
+  padding-left: 24px;
+  font-weight: 600;
+  width: 75%;
+  font-size: 1rem;
+  transition: .2s;
+}
+
+.login__input:focus {
+  outline: none;
+  border-bottom-color: var(--primary-color);
+}
+
+.login__submit {
+  background: #fff;
+  font-size: 1rem;
+  margin-top: 30px;
+  padding: 16px 20px;
+  border-radius: 26px;
+  border: 1px solid var(--accent-color);
+  text-transform: uppercase;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  color: var(--primary-color);
+  box-shadow: 0px 2px 2px var(--secondary-color);
+  cursor: pointer;
+  transition: .2s;
+}
+
+.login__submit:hover {
+  border-color: var(--primary-color);
+}
+
+.button__icon {
+  font-size: 24px;
+  margin-left: auto;
+  color: var(--secondary-color);
+}
+
+/* Social login */
+.social-login { 
+  position: absolute;
+  width: 160px;
+  text-align: center;
+  bottom: 0px;
+  right: 0px;
+  color: #fff;
+  padding-bottom: 1rem;
+}
+
+.social-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.social-login__icon {
+  padding: 20px 10px;
+  color: #fff;
+  text-decoration: none;    
+  text-shadow: 0px 0px 8px var(--secondary-color);
+}
+
+.social-login__icon:hover {
+  transform: scale(1.5);    
+}
+
+/* LINKS DE AYUDA DEBAJO DE LA TARJETA */
+.login-links {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.login-links__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 0.25rem;
+}
+
+.login-links__item i {
+  font-size: 1.1rem;
+  transition: transform 0.2s ease;
+}
+
+.login-links__item:hover {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+.login-links__item:hover i {
+  transform: scale(1.2);
+}
+
+.login-links__item:hover {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+/* ERROR MESSAGE */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  border-left: 4px solid #dc3545;
+  font-weight: 500;
+  font-size: 0.95rem;
+  animation: slideDown 0.3s ease;
+}
+
+.error-message i {
+  font-size: 1.1rem;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.error-shake {
+  animation: shake 0.5s !important;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* LOGIN FOOTER - LINKS */
+.login__footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 20px;
+  font-size: 0.85rem;
+}
+
+.login__separator {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.login__link {
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.login__link:hover {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  text-decoration: none;
+}
+
+/* Responsividad */
+@media (max-width: 480px) {
+  .screen {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+  .login {
+    width: 90%;
+    padding-top: 100px;
+  }
+  .login__input {
+    width: 100%;
+    font-size: 1.1rem;
+  }
+  .login__submit {
+    font-size: 1.1rem;
+    padding: 14px;
+  }
+  .social-login {
+    position: static;
+    margin-top: 20px;
+    width: 100%;
+  }
+  .social-icons {
+    justify-content: space-around;
+  }
+  .social-login__footer {
+    flex-direction: column;
+  }
+  .footer-link {
+    width: 100%;
+  }
+}

@@ -1,0 +1,109 @@
+---
+import "../styles/login.css";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperar Contraseña - Sendcom Notas</title>
+    <link 
+      rel="stylesheet" 
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet"/>
+  </head>
+  <body>
+    <div class="container">
+      <div class="screen">
+        <div class="screen__content">
+          <form class="login" id="recoveryForm">
+            <h2 style="color: #fff; margin-bottom: 20px; text-align: center; font-size: 1.3rem;">Recuperar Contraseña</h2>
+            
+            <div id="errorAlert" style="display: none; background: #f44336; color: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center;"></div>
+            <div id="successAlert" style="display: none; background: #4CAF50; color: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center;"></div>
+            
+            <div class="login__field">
+              <label for="email" class="sr-only">Correo Electrónico</label>
+              <i class="login__icon fas fa-envelope" aria-hidden="true"></i>
+              <input id="email" name="email" type="email" class="login__input" placeholder="Tu correo" required />
+            </div>
+
+            <button type="submit" class="button login__submit" id="submitBtn">
+              <span class="button__text">Enviar Enlace</span>
+              <i class="button__icon fas fa-paper-plane" aria-hidden="true"></i>
+            </button>               
+          </form>
+
+          <div class="login__footer">
+            <a href="/login.astro" class="login__link">Volver al login</a>
+          </div>
+
+          <div class="social-login">
+            <h3>Sendcom</h3>
+            <div class="social-icons">
+              <a href="#" class="social-login__icon fab fa-instagram" aria-label="Instagram"></a>
+              <a href="#" class="social-login__icon fab fa-facebook" aria-label="Facebook"></a>
+              <a href="#" class="social-login__icon fab fa-twitter" aria-label="Twitter"></a>
+            </div>
+          </div>
+        </div>
+        <div class="screen__background">
+          <span class="screen__background__shape screen__background__shape4"></span>
+          <span class="screen__background__shape screen__background__shape3"></span>        
+          <span class="screen__background__shape screen__background__shape2"></span>
+          <span class="screen__background__shape screen__background__shape1"></span>
+        </div>      
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("recoveryForm");
+      const emailInput = document.getElementById("email");
+      const errorAlert = document.getElementById("errorAlert");
+      const successAlert = document.getElementById("successAlert");
+      const submitBtn = document.getElementById("submitBtn");
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const email = emailInput.value;
+
+        // Hide previous alerts
+        errorAlert.style.display = 'none';
+        successAlert.style.display = 'none';
+
+        // Disable button and show loading
+        submitBtn.disabled = true;
+        submitBtn.querySelector('.button__text').textContent = 'Enviando...';
+
+        try {
+          const response = await fetch('http://localhost:5169/api/Auth/forgot-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            successAlert.textContent = 'Se ha enviado un enlace de recuperación a tu correo. Revisa tu bandeja de entrada.';
+            successAlert.style.display = 'block';
+            form.reset();
+          } else {
+            errorAlert.textContent = data.message || 'Error al enviar el enlace de recuperación';
+            errorAlert.style.display = 'block';
+          }
+        } catch (error) {
+          errorAlert.textContent = 'Error de conexión con el servidor';
+          errorAlert.style.display = 'block';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.querySelector('.button__text').textContent = 'Enviar Enlace';
+        }
+      });
+    </script>
+  </body>
+</html>
