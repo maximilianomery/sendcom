@@ -1,0 +1,206 @@
+/* HEADER */
+.header {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.logo h1 {
+  font-size: 1.8rem;
+  color: #667eea;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* HAMBURGER BUTTON */
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  gap: 6px;
+  z-index: 1000;
+}
+
+.hamburger-line {
+  width: 28px;
+  height: 3px;
+  background: #667eea;
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+
+/* HAMBURGER ACTIVO - Animación X */
+.hamburger.active .hamburger-line:nth-child(1) {
+  transform: rotate(45deg) translate(8px, 8px);
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+  transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* SIDE MENU - MENÚ LATERAL */
+.side-menu {
+  position: fixed;
+  left: -300px;
+  top: 0;
+  width: 280px;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 3px 0 20px rgba(0, 0, 0, 0.3);
+  padding-top: 80px;
+  z-index: 999;
+  transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+}
+
+.side-menu.open {
+  left: 0;
+}
+
+/* MENU LIST */
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-item {
+  margin: 0;
+  opacity: 0;
+  transform: translateX(-50px) rotateY(-90deg);
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: left center;
+}
+
+/* CASCADA - Items aparecen uno por uno */
+.menu-item.visible {
+  opacity: 1;
+  transform: translateX(0) rotateY(0deg);
+}
+
+/* Cada item tiene delay escalonado */
+.menu-item:nth-child(1).visible {
+  transition-delay: 0.1s;
+}
+
+.menu-item:nth-child(2).visible {
+  transition-delay: 0.2s;
+}
+
+.menu-item:nth-child(3).visible {
+  transition-delay: 0.3s;
+}
+
+.menu-item:nth-child(4).visible {
+  transition-delay: 0.4s;
+}
+
+.menu-item:nth-child(5).visible {
+  transition-delay: 0.5s;
+}
+
+.menu-item a {
+  display: block;
+  padding: 18px 30px;
+  color: white;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  position: relative;
+}
+
+.menu-item a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: white;
+  padding-left: 35px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* Efecto shine en hover */
+.menu-item a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.menu-item a:hover::before {
+  left: 100%;
+}
+
+/* OVERLAY - Fondo oscuro cuando menú está abierto */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  animation: fadeIn 0.3s ease-out;
+  backdrop-filter: blur(2px);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .side-menu {
+    width: 250px;
+  }
+
+  .logo h1 {
+    font-size: 1.5rem;
+  }
+
+  .header-container {
+    padding: 15px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .side-menu {
+    width: 80vw;
+    max-width: 220px;
+  }
+
+  .menu-item a {
+    padding: 15px 20px;
+    font-size: 1rem;
+  }
+}

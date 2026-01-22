@@ -1,0 +1,69 @@
+const express = require('express');
+const cors = require('cors');
+const session = require('express-session');
+require('dotenv').config();
+const { pool, createTablesIfNotExist, createAdminUser } = require('./db');
+const authRoutes = require('./routes/auth');
+
+const app = express();
+const PORT = process.env.SERVER_PORT || 5000;
+
+// Middleware
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true
+}));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Configurar sesiones
+app.use(session({
+  secret: 'tu_clave_secreta_muy_segura_aqui',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false,
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000 // 24 horas
+  }
+}));
+
+// Rutas
+app.use('/api/auth', authRoutes);
+
+// Ruta de prueba
+app.get('/api/salud', (req, res) => {
+  res.json({ mensaje: 'Servidor funcionando correctamente' });
+});
+
+// Inicializar base de datos
+const inicializarDB = async () => {
+  try {
+    // Prueba la conexión
+    const result = await pool.query('SELECT NOW()');
+    console.log('Conectado a PostgreSQL:', result.rows[0]);
+    
+    // Crear tablas
+    await createTablesIfNotExist();
+    
+    // Crear usuario admin
+    await createAdminUser();
+  } catch (err) {
+    console.error('Error al inicializar base de datos:', err);
+    process.exit(1);
+  }
+};
+
+// Iniciar servidor
+const iniciarServidor = async () => {
+  await inicializarDB();
+  
+  app.listen(PORT, () => {
+    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+  });
+};
+
+iniciarServidor();
+
+module.exports = app;
