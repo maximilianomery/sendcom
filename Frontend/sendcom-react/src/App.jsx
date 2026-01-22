@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import Registro from './pages/Registro'
 import Dashboard from './pages/Dashboard'
 import Services from './pages/Services'
+import Portfolio from './pages/Portfolio'
 import Contact from './pages/Contact'
 import About from './pages/About'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -105,6 +106,18 @@ function App() {
             }
           />
           <Route
+            path="/portafolio"
+            element={
+              <Portfolio
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
             path="/contacto"
             element={
               <Contact
@@ -169,6 +182,18 @@ function App() {
           path="/servicios" 
           element={
             <Services
+              menuOpen={menuOpen}
+              toggleMenu={toggleMenu}
+              autenticado={autenticado}
+              usuario={usuario}
+              onLogout={handleLogout}
+            />
+          } 
+        />
+        <Route 
+          path="/portafolio" 
+          element={
+            <Portfolio
               menuOpen={menuOpen}
               toggleMenu={toggleMenu}
               autenticado={autenticado}
