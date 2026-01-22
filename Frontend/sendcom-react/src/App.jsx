@@ -19,6 +19,21 @@ function App() {
     setMenuOpen(!menuOpen)
   }
 
+  const handleLogout = async () => {
+    try {
+      await axios.post(
+        'http://localhost:5000/api/auth/logout',
+        {},
+        { withCredentials: true }
+      )
+      setAutenticado(false)
+      setUsuario(null)
+      setMenuOpen(false)
+    } catch (err) {
+      console.error('Error al desconectar:', err)
+    }
+  }
+
   // Verificar si el usuario ya está autenticado
   useEffect(() => {
     const verificarAutenticacion = async () => {
@@ -48,7 +63,24 @@ function App() {
   if (autenticado) {
     return (
       <Router>
+        <Menu 
+          isOpen={menuOpen} 
+          onToggle={toggleMenu}
+          autenticado={autenticado}
+          usuario={usuario}
+          onLogout={handleLogout}
+        />
         <Routes>
+          <Route
+            path="/"
+            element={
+              <Home 
+                menuOpen={menuOpen} 
+                toggleMenu={toggleMenu}
+                setMenuOpen={setMenuOpen}
+              />
+            }
+          />
           <Route
             path="/dashboard"
             element={
@@ -57,6 +89,7 @@ function App() {
                   usuario={usuario}
                   setAutenticado={setAutenticado}
                   setUsuario={setUsuario}
+                  onLogout={handleLogout}
                 />
               </ProtectedRoute>
             }
@@ -69,6 +102,13 @@ function App() {
 
   return (
     <Router>
+      <Menu 
+        isOpen={menuOpen} 
+        onToggle={toggleMenu}
+        autenticado={autenticado}
+        usuario={usuario}
+        onLogout={handleLogout}
+      />
       <Routes>
         <Route path="/" element={<Home setMenuOpen={setMenuOpen} menuOpen={menuOpen} toggleMenu={toggleMenu} />} />
         <Route path="/login" element={<Login setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
