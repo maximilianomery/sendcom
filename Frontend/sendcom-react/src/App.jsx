@@ -9,6 +9,7 @@ import Registro from './pages/Registro'
 import Dashboard from './pages/Dashboard'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
+import About from './pages/About'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
 
@@ -116,6 +117,18 @@ function App() {
             }
           />
           <Route
+            path="/acerca-de"
+            element={
+              <About
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
             path="/dashboard"
             element={
               <ProtectedRoute autenticado={autenticado}>
@@ -168,6 +181,18 @@ function App() {
           path="/contacto" 
           element={
             <Contact
+              menuOpen={menuOpen}
+              toggleMenu={toggleMenu}
+              autenticado={autenticado}
+              usuario={usuario}
+              onLogout={handleLogout}
+            />
+          } 
+        />
+        <Route 
+          path="/acerca-de" 
+          element={
+            <About
               menuOpen={menuOpen}
               toggleMenu={toggleMenu}
               autenticado={autenticado}

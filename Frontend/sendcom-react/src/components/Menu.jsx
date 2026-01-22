@@ -38,7 +38,7 @@ const Menu = ({ isOpen, onToggle, autenticado, usuario, onLogout }) => {
     { label: '💼 Servicios', href: '/servicios', type: 'link' },
     { label: '🎯 Portfolio', href: '#portfolio', type: 'scroll' },
     { label: '📧 Contacto', href: '/contacto', type: 'link' },
-    { label: 'ℹ️ Acerca de', href: '#about', type: 'scroll' }
+    { label: 'ℹ️ Acerca de', href: '/acerca-de', type: 'link' }
   ]
 
   return (
