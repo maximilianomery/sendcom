@@ -7,6 +7,8 @@ import Menu from './components/Menu'
 import Login from './pages/Login'
 import Registro from './pages/Registro'
 import Dashboard from './pages/Dashboard'
+import Services from './pages/Services'
+import Contact from './pages/Contact'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
 
@@ -90,6 +92,30 @@ function App() {
             }
           />
           <Route
+            path="/servicios"
+            element={
+              <Services
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
+            path="/contacto"
+            element={
+              <Contact
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            }
+          />
+          <Route
             path="/dashboard"
             element={
               <ProtectedRoute autenticado={autenticado}>
@@ -126,6 +152,30 @@ function App() {
       />
       <Routes>
         <Route path="/" element={<Home setMenuOpen={setMenuOpen} menuOpen={menuOpen} toggleMenu={toggleMenu} />} />
+        <Route 
+          path="/servicios" 
+          element={
+            <Services
+              menuOpen={menuOpen}
+              toggleMenu={toggleMenu}
+              autenticado={autenticado}
+              usuario={usuario}
+              onLogout={handleLogout}
+            />
+          } 
+        />
+        <Route 
+          path="/contacto" 
+          element={
+            <Contact
+              menuOpen={menuOpen}
+              toggleMenu={toggleMenu}
+              autenticado={autenticado}
+              usuario={usuario}
+              onLogout={handleLogout}
+            />
+          } 
+        />
         <Route path="/login" element={<Login setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
         <Route path="/registro" element={<Registro setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
         <Route path="*" element={<Navigate to="/" replace />} />

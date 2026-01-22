@@ -30,14 +30,14 @@ const Menu = ({ isOpen, onToggle, autenticado, usuario, onLogout }) => {
   const menuItems = autenticado ? [
     { label: '🏠 Inicio', href: '/', type: 'link' },
     { label: '👤 Mi Perfil', href: '/dashboard', type: 'link' },
-    { label: '🌐 Servicios', href: '#servicios', type: 'scroll' },
-    { label: '📧 Contacto', href: '#contacto', type: 'scroll' },
+    { label: '🌐 Servicios', href: '/servicios', type: 'link' },
+    { label: '📧 Contacto', href: '/contacto', type: 'link' },
     { label: '🚪 Desconectar', action: handleLogout, type: 'button' }
   ] : [
     { label: '🏠 Inicio', href: '/', type: 'link' },
-    { label: '💼 Servicios', href: '#servicios', type: 'scroll' },
+    { label: '💼 Servicios', href: '/servicios', type: 'link' },
     { label: '🎯 Portfolio', href: '#portfolio', type: 'scroll' },
-    { label: '📧 Contacto', href: '#contacto', type: 'scroll' },
+    { label: '📧 Contacto', href: '/contacto', type: 'link' },
     { label: 'ℹ️ Acerca de', href: '#about', type: 'scroll' }
   ]
 
