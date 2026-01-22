@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import axios from 'axios'
 import './App.css'
+import Header from './components/Header'
 import Menu from './components/Menu'
 import Login from './pages/Login'
 import Registro from './pages/Registro'
@@ -63,6 +64,13 @@ function App() {
   if (autenticado) {
     return (
       <Router>
+        <Header
+          autenticado={autenticado}
+          usuario={usuario}
+          onLogout={handleLogout}
+          menuOpen={menuOpen}
+          onToggleMenu={toggleMenu}
+        />
         <Menu 
           isOpen={menuOpen} 
           onToggle={toggleMenu}
@@ -102,6 +110,13 @@ function App() {
 
   return (
     <Router>
+      <Header
+        autenticado={autenticado}
+        usuario={usuario}
+        onLogout={handleLogout}
+        menuOpen={menuOpen}
+        onToggleMenu={toggleMenu}
+      />
       <Menu 
         isOpen={menuOpen} 
         onToggle={toggleMenu}

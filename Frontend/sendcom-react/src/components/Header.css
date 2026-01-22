@@ -1,0 +1,217 @@
+/* HEADER UNIFICADO */
+.header {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* LADO IZQUIERDO - MENÚ HAMBURGUESA */
+.header-left {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* CENTRO - LOGO */
+.header-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.logo h1 {
+  font-size: 1.8rem;
+  color: #667eea;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  color: #999;
+  font-weight: 400;
+  padding: 3px 12px;
+  background: #f5f5f5;
+  border-radius: 15px;
+  white-space: nowrap;
+}
+
+/* LADO DERECHO - BOTONES AUTENTICACIÓN */
+.header-right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.auth-buttons-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-login-header,
+.btn-registro-header,
+.btn-logout-header {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-login-header {
+  background: #667eea;
+  color: white;
+}
+
+.btn-login-header:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-registro-header {
+  background: #764ba2;
+  color: white;
+}
+
+.btn-registro-header:hover {
+  background: #653a8a;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+}
+
+.btn-logout-header {
+  background: #ff6b6b;
+  color: white;
+}
+
+.btn-logout-header:hover {
+  background: #ee5a52;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+}
+
+/* HAMBURGER BUTTON */
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  gap: 6px;
+  z-index: 1000;
+}
+
+.hamburger-line {
+  width: 28px;
+  height: 3px;
+  background: #667eea;
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+
+/* HAMBURGER ACTIVO - Animación X */
+.hamburger.active .hamburger-line:nth-child(1) {
+  transform: rotate(45deg) translate(8px, 8px);
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+  transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 12px 20px;
+  }
+
+  .logo h1 {
+    font-size: 1.4rem;
+  }
+
+  .user-name {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+  }
+
+  .auth-buttons-header {
+    gap: 8px;
+  }
+
+  .btn-login-header,
+  .btn-registro-header,
+  .btn-logout-header {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-container {
+    padding: 10px 15px;
+    gap: 8px;
+  }
+
+  .header-center {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .logo h1 {
+    font-size: 1.2rem;
+  }
+
+  .user-name {
+    font-size: 0.7rem;
+    display: none;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .auth-buttons-header {
+    gap: 6px;
+  }
+
+  .btn-login-header,
+  .btn-registro-header,
+  .btn-logout-header {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+}

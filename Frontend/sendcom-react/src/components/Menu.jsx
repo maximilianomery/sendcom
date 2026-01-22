@@ -43,27 +43,6 @@ const Menu = ({ isOpen, onToggle, autenticado, usuario, onLogout }) => {
 
   return (
     <>
-      {/* HEADER */}
-      <header className="header">
-        <div className="header-container">
-          <div className="logo">
-            <h1>📨 SendCom</h1>
-            {autenticado && usuario && (
-              <span className="user-name">Bienvenido, {usuario.nombre}</span>
-            )}
-          </div>
-          <button 
-            className={`hamburger ${isOpen ? 'active' : ''}`}
-            onClick={onToggle}
-            aria-label="Toggle menu"
-          >
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-          </button>
-        </div>
-      </header>
-
       {/* MENU LATERAL CON CASCADA */}
       <nav className={`side-menu ${isOpen ? 'open' : ''}`}>
         <ul className="menu-list">

@@ -5,20 +5,10 @@ import '../pages/Home.css'
 
 function Home({ menuOpen, toggleMenu }) {
   return (
-    <div className="app">
+    <>
       <Menu isOpen={menuOpen} onToggle={toggleMenu} />
       <main className="main-content">
         <section className="hero">
-          <div className="hero-header">
-            <div className="auth-buttons">
-              <Link to="/login" className="btn-login">
-                🔐 Iniciar Sesión
-              </Link>
-              <Link to="/registro" className="btn-registro">
-                ✏️ Registrarse
-              </Link>
-            </div>
-          </div>
           <div className="hero-content">
             <h1 className="hero-title">Bienvenido a SendCom</h1>
             <p className="hero-subtitle">Presiona el menú para explorar</p>
@@ -50,7 +40,7 @@ function Home({ menuOpen, toggleMenu }) {
           </div>
         </section>
       </main>
-    </div>
+    </>
   )
 }
 
