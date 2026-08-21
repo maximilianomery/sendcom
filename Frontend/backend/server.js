@@ -4,6 +4,7 @@ const session = require('express-session');
 require('dotenv').config();
 const { pool, createTablesIfNotExist, createAdminUser } = require('./db');
 const authRoutes = require('./routes/auth');
+const contactRoutes = require('./routes/contact');
 
 const app = express();
 const PORT = process.env.SERVER_PORT || 5000;
@@ -31,6 +32,7 @@ app.use(session({
 
 // Rutas
 app.use('/api/auth', authRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Ruta de prueba
 app.get('/api/salud', (req, res) => {

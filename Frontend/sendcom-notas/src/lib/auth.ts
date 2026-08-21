@@ -164,6 +164,8 @@ export function clearAuth(): void {
 
   localStorage.removeItem("accessToken");
   localStorage.removeItem("accessTokenExpiry");
+  localStorage.removeItem("userId");
+  localStorage.removeItem("userRole");
 
   // Opcionalmente, notificar al backend para invalidar el refresh token
   // Esto se puede hacer con una llamada a /api/auth/logout

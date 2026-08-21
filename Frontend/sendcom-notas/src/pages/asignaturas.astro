@@ -1,0 +1,572 @@
+---
+import "../styles/dashboard.css";
+import "../styles/notas.css";
+import "../styles/asignaturas.css";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sendcom Notas - Asignaturas</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script>
+      // @ts-nocheck
+      import { hasValidToken, setupAutoRefresh, apiCall } from "../lib/auth";
+
+      if (!hasValidToken()) {
+        window.location.href = "/login";
+      } else {
+        setupAutoRefresh();
+      }
+
+      const savedColor = localStorage.getItem("primaryColor");
+      const savedSecondaryColor = localStorage.getItem("secondaryColor");
+      if (savedColor) document.documentElement.style.setProperty('--primary-color', savedColor);
+      if (savedSecondaryColor) document.documentElement.style.setProperty('--secondary-color', savedSecondaryColor);
+    </script>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <button class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <a href="/dashboard" class="header__logo">
+        <i class="fas fa-sticky-note"></i>
+        <span>Sendcom Notas</span>
+      </a>
+      <div class="header__actions">
+        <button class="header__btn" title="Notificaciones">
+          <i class="fas fa-bell"></i>
+        </button>
+        <div class="header__user">
+          <i class="fas fa-user-circle" style="font-size: 1.5rem;"></i>
+          <span id="userEmail">Admin</span>
+        </div>
+        <button class="header__btn" title="Cerrar sesión" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <button class="sidebar__close" id="sidebarClose">
+          <i class="fas fa-times"></i>
+        </button>
+        <nav>
+          <ul class="sidebar__menu">
+            <li class="sidebar__menu-item">
+              <a href="/dashboard" class="sidebar__menu-link">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li class="sidebar__menu-item">
+              <a href="/notas" class="sidebar__menu-link">
+                <i class="fas fa-sticky-note"></i>
+                <span>Mis Notas</span>
+              </a>
+            </li>
+            <li class="sidebar__menu-item">
+              <a href="/asignaturas" class="sidebar__menu-link active">
+                <i class="fas fa-book"></i>
+                <span>Asignaturas</span>
+              </a>
+            </li>
+            <li class="sidebar__menu-item">
+              <a href="/usuarios" class="sidebar__menu-link">
+                <i class="fas fa-users"></i>
+                <span>Usuarios</span>
+              </a>
+            </li>
+            <li class="sidebar__menu-item">
+              <a href="#" class="sidebar__menu-link">
+                <i class="fas fa-cogs"></i>
+                <span>Configuración</span>
+              </a>
+            </li>
+            <li class="sidebar__menu-item">
+              <a href="/panelconfig" class="sidebar__menu-link">
+                <i class="fas fa-palette"></i>
+                <span>Colores</span>
+              </a>
+            </li>
+            <div class="sidebar__divider"></div>
+            <li class="sidebar__menu-item">
+              <a href="/" class="sidebar__menu-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Cerrar sesión</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <div class="content-header notas-header">
+          <div>
+            <h1>Asignaturas</h1>
+            <p>Gestiona tus asignaturas y materias</p>
+          </div>
+          <button class="btn-primary" id="newSubjectBtn">
+            <i class="fas fa-plus"></i>
+            <span>Nueva Asignatura</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="notas-toolbar">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar asignaturas..." />
+          </div>
+          <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="active">Activas</button>
+            <button class="filter-btn" data-filter="inactive">Inactivas</button>
+          </div>
+        </div>
+
+        <!-- Subjects Grid -->
+        <div class="subjects-grid" id="subjectsGrid">
+          <div class="notes-loading" id="subjectsLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Cargando asignaturas...</p>
+          </div>
+          <div class="notes-empty hidden" id="subjectsEmpty">
+            <i class="fas fa-book"></i>
+            <p>No tienes asignaturas aún</p>
+            <span>Crea tu primera asignatura haciendo clic en "Nueva Asignatura"</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL: Create/Edit Subject -->
+    <div class="modal-overlay hidden" id="subjectModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modalTitle">Nueva Asignatura</h2>
+          <button class="modal-close" id="modalClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="subjectId" />
+          <div class="form-group">
+            <label for="subjectName">Nombre *</label>
+            <input type="text" id="subjectName" placeholder="Ej: Matemáticas" />
+          </div>
+          <div class="form-group">
+            <label for="subjectDescription">Descripción</label>
+            <textarea id="subjectDescription" rows="3" placeholder="Descripción de la asignatura..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group form-group-half">
+              <label for="subjectTeacher">Profesor</label>
+              <input type="text" id="subjectTeacher" placeholder="Nombre del profesor" />
+            </div>
+            <div class="form-group form-group-half">
+              <label for="subjectSchedule">Horario</label>
+              <input type="text" id="subjectSchedule" placeholder="Ej: Lun-Mié 8:00-10:00" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <div class="color-picker" id="colorPicker">
+              <button class="color-option" data-color="#2196f3" style="background:#2196f3" title="Azul"></button>
+              <button class="color-option" data-color="#4caf50" style="background:#4caf50" title="Verde"></button>
+              <button class="color-option" data-color="#ff9800" style="background:#ff9800" title="Naranja"></button>
+              <button class="color-option" data-color="#e91e63" style="background:#e91e63" title="Rosa"></button>
+              <button class="color-option" data-color="#9c27b0" style="background:#9c27b0" title="Morado"></button>
+              <button class="color-option" data-color="#f44336" style="background:#f44336" title="Rojo"></button>
+              <button class="color-option" data-color="#00bcd4" style="background:#00bcd4" title="Cyan"></button>
+              <button class="color-option" data-color="#607d8b" style="background:#607d8b" title="Gris"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="modalCancel">Cancelar</button>
+          <button class="btn-primary" id="modalSave">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Confirm Delete -->
+    <div class="modal-overlay hidden" id="deleteModal">
+      <div class="modal modal-small">
+        <div class="modal-header">
+          <h2>Eliminar Asignatura</h2>
+          <button class="modal-close" id="deleteModalClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>¿Estás seguro de que deseas eliminar esta asignatura? Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="deleteCancelBtn">Cancelar</button>
+          <button class="btn-danger" id="deleteConfirmBtn">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // @ts-nocheck
+      const API_URL = "http://localhost:5169";
+      let subjects = [];
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let subjectToDelete = null;
+
+      async function loadUserEmail() {
+        try {
+          const res = await apiCall('/api/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            document.getElementById('userEmail').textContent = data.email;
+          }
+        } catch (e) {}
+      }
+
+      async function loadSubjects() {
+        const loading = document.getElementById('subjectsLoading');
+        const empty = document.getElementById('subjectsEmpty');
+
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/subjects`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include'
+          });
+
+          if (!res.ok) throw new Error('Error loading subjects');
+
+          subjects = await res.json();
+          loading.classList.add('hidden');
+          renderSubjects();
+        } catch (e) {
+          loading.innerHTML = '<i class="fas fa-exclamation-triangle"></i><p>Error al cargar las asignaturas</p>';
+        }
+      }
+
+      function renderSubjects() {
+        const grid = document.getElementById('subjectsGrid');
+        const empty = document.getElementById('subjectsEmpty');
+
+        grid.querySelectorAll('.subject-card').forEach(card => card.remove());
+
+        let filtered = subjects;
+
+        if (currentFilter === 'active') {
+          filtered = filtered.filter(s => s.is_active);
+        } else if (currentFilter === 'inactive') {
+          filtered = filtered.filter(s => !s.is_active);
+        }
+
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          filtered = filtered.filter(s =>
+            s.name.toLowerCase().includes(q) ||
+            s.description.toLowerCase().includes(q) ||
+            s.teacher.toLowerCase().includes(q)
+          );
+        }
+
+        if (filtered.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+
+        empty.classList.add('hidden');
+
+        filtered.forEach(subject => {
+          const card = document.createElement('div');
+          card.className = 'subject-card';
+          card.style.borderLeftColor = subject.color;
+
+          if (!subject.is_active) card.classList.add('subject-card--inactive');
+
+          card.innerHTML = `
+            <div class="subject-card__header">
+              <div class="subject-card__icon" style="background:${subject.color}">
+                <i class="fas fa-book"></i>
+              </div>
+              <div class="subject-card__title-group">
+                <h3 class="subject-card__name">${escapeHtml(subject.name)}</h3>
+                ${subject.teacher ? `<span class="subject-card__teacher"><i class="fas fa-chalkboard-teacher"></i> ${escapeHtml(subject.teacher)}</span>` : ''}
+              </div>
+              <div class="note-card__actions">
+                <button class="note-btn note-btn-toggle ${subject.is_active ? 'active' : ''}" data-id="${subject.id}" title="${subject.is_active ? 'Desactivar' : 'Activar'}">
+                  <i class="fas fa-${subject.is_active ? 'toggle-on' : 'toggle-off'}"></i>
+                </button>
+                <button class="note-btn note-btn-edit" data-id="${subject.id}" title="Editar">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="note-btn note-btn-delete" data-id="${subject.id}" title="Eliminar">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            ${subject.description ? `<p class="subject-card__description">${escapeHtml(subject.description)}</p>` : ''}
+            <div class="subject-card__footer">
+              ${subject.schedule ? `<span class="subject-card__schedule"><i class="fas fa-clock"></i> ${escapeHtml(subject.schedule)}</span>` : ''}
+              <span class="subject-card__date"><i class="fas fa-calendar"></i> ${formatDate(subject.created_at)}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('.note-btn-toggle').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSubject(btn.dataset.id);
+          });
+        });
+
+        grid.querySelectorAll('.note-btn-edit').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(btn.dataset.id);
+          });
+        });
+
+        grid.querySelectorAll('.note-btn-delete').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDeleteModal(btn.dataset.id);
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatDate(dateStr) {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      async function toggleSubject(id) {
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/subjects/${id}/toggle`, {
+            method: 'PATCH',
+            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include'
+          });
+
+          if (res.ok) {
+            const updated = await res.json();
+            const idx = subjects.findIndex(s => s.id === id);
+            if (idx !== -1) subjects[idx] = updated;
+            renderSubjects();
+          }
+        } catch (e) {
+          console.error('Error toggling subject:', e);
+        }
+      }
+
+      function openCreateModal() {
+        document.getElementById('modalTitle').textContent = 'Nueva Asignatura';
+        document.getElementById('subjectId').value = '';
+        document.getElementById('subjectName').value = '';
+        document.getElementById('subjectDescription').value = '';
+        document.getElementById('subjectTeacher').value = '';
+        document.getElementById('subjectSchedule').value = '';
+        document.getElementById('subjectModal').classList.remove('hidden');
+        document.getElementById('subjectName').focus();
+
+        document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+        document.querySelector('.color-option[data-color="#2196f3"]').classList.add('active');
+      }
+
+      function openEditModal(id) {
+        const subject = subjects.find(s => s.id === id);
+        if (!subject) return;
+
+        document.getElementById('modalTitle').textContent = 'Editar Asignatura';
+        document.getElementById('subjectId').value = subject.id;
+        document.getElementById('subjectName').value = subject.name;
+        document.getElementById('subjectDescription').value = subject.description;
+        document.getElementById('subjectTeacher').value = subject.teacher;
+        document.getElementById('subjectSchedule').value = subject.schedule;
+        document.getElementById('subjectModal').classList.remove('hidden');
+        document.getElementById('subjectName').focus();
+
+        document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+        const colorBtn = document.querySelector(`.color-option[data-color="${subject.color}"]`);
+        if (colorBtn) colorBtn.classList.add('active');
+        else document.querySelector('.color-option[data-color="#2196f3"]').classList.add('active');
+      }
+
+      async function saveSubject() {
+        const id = document.getElementById('subjectId').value;
+        const name = document.getElementById('subjectName').value.trim();
+        const description = document.getElementById('subjectDescription').value;
+        const teacher = document.getElementById('subjectTeacher').value;
+        const schedule = document.getElementById('subjectSchedule').value;
+        const color = document.querySelector('.color-option.active')?.dataset.color || '#2196f3';
+
+        if (!name) {
+          document.getElementById('subjectName').style.borderColor = '#e74c3c';
+          return;
+        }
+
+        const isEdit = !!id;
+        const url = isEdit ? `${API_URL}/api/subjects/${id}` : `${API_URL}/api/subjects`;
+        const method = isEdit ? 'PUT' : 'POST';
+        const token = localStorage.getItem('accessToken');
+
+        try {
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            credentials: 'include',
+            body: JSON.stringify({ name, description, teacher, color, schedule })
+          });
+
+          if (res.ok) {
+            const subject = await res.json();
+            if (isEdit) {
+              const idx = subjects.findIndex(s => s.id === id);
+              if (idx !== -1) subjects[idx] = subject;
+            } else {
+              subjects.unshift(subject);
+            }
+            renderSubjects();
+            closeModal();
+          } else {
+            const err = await res.json();
+            alert(err.message || 'Error al guardar la asignatura');
+          }
+        } catch (e) {
+          alert('Error de conexión');
+        }
+      }
+
+      async function deleteSubject() {
+        if (!subjectToDelete) return;
+
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/subjects/${subjectToDelete}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include'
+          });
+
+          if (res.ok) {
+            subjects = subjects.filter(s => s.id !== subjectToDelete);
+            renderSubjects();
+            closeDeleteModal();
+          }
+        } catch (e) {
+          alert('Error al eliminar la asignatura');
+        }
+      }
+
+      function closeModal() {
+        document.getElementById('subjectModal').classList.add('hidden');
+      }
+
+      function openDeleteModal(id) {
+        subjectToDelete = id;
+        document.getElementById('deleteModal').classList.remove('hidden');
+      }
+
+      function closeDeleteModal() {
+        subjectToDelete = null;
+        document.getElementById('deleteModal').classList.add('hidden');
+      }
+
+      document.getElementById('newSubjectBtn').addEventListener('click', openCreateModal);
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalCancel').addEventListener('click', closeModal);
+      document.getElementById('modalSave').addEventListener('click', saveSubject);
+      document.getElementById('deleteModalClose').addEventListener('click', closeDeleteModal);
+      document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('deleteConfirmBtn').addEventListener('click', deleteSubject);
+
+      document.getElementById('subjectModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.getElementById('deleteModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeDeleteModal();
+      });
+
+      document.querySelectorAll('.color-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderSubjects();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderSubjects();
+        });
+      });
+
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarClose = document.getElementById('sidebarClose');
+
+      menuToggle?.addEventListener('click', () => sidebar?.classList.toggle('active'));
+      sidebarClose?.addEventListener('click', () => sidebar?.classList.remove('active'));
+
+      document.addEventListener('click', (e) => {
+        if (!sidebar?.contains(e.target) && !menuToggle?.contains(e.target)) {
+          sidebar?.classList.remove('active');
+        }
+      });
+
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        import("../lib/auth").then(({ clearAuth }) => {
+          clearAuth();
+          window.location.href = "/login";
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeDeleteModal();
+        }
+        if (e.ctrlKey && e.key === 'n') {
+          e.preventDefault();
+          openCreateModal();
+        }
+      });
+
+      document.getElementById('subjectName').addEventListener('input', (e) => {
+        e.target.style.borderColor = '';
+      });
+
+      loadUserEmail();
+      loadSubjects();
+    </script>
+  </body>
+</html>

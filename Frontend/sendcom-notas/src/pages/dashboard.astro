@@ -78,19 +78,19 @@ import "../styles/dashboard.css";
               </a>
             </li>
             <li class="sidebar__menu-item">
-              <a href="#" class="sidebar__menu-link">
+              <a href="/notas" class="sidebar__menu-link">
                 <i class="fas fa-sticky-note"></i>
                 <span>Notas</span>
               </a>
             </li>
             <li class="sidebar__menu-item">
-              <a href="#" class="sidebar__menu-link">
-                <i class="fas fa-tags"></i>
-                <span>Categorías</span>
+              <a href="/asignaturas" class="sidebar__menu-link">
+                <i class="fas fa-book"></i>
+                <span>Asignaturas</span>
               </a>
             </li>
             <li class="sidebar__menu-item">
-              <a href="#" class="sidebar__menu-link">
+              <a href="/usuarios" class="sidebar__menu-link">
                 <i class="fas fa-users"></i>
                 <span>Usuarios</span>
               </a>
@@ -126,21 +126,21 @@ import "../styles/dashboard.css";
         </div>
 
         <div class="cards-grid">
-          <div class="card">
+          <a href="/notas" class="card" style="text-decoration:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;">
             <div class="card__icon">
               <i class="fas fa-sticky-note"></i>
             </div>
             <h3 class="card__title">Mis Notas</h3>
             <p class="card__text">Crea, edita y organiza todas tus notas personales en un solo lugar.</p>
-          </div>
+          </a>
 
-          <div class="card">
+          <a href="/asignaturas" class="card" style="text-decoration:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;">
             <div class="card__icon">
-              <i class="fas fa-folder"></i>
+              <i class="fas fa-book"></i>
             </div>
-            <h3 class="card__title">Categorías</h3>
-            <p class="card__text">Organiza tus notas por categorías para mantener todo ordenado.</p>
-          </div>
+            <h3 class="card__title">Asignaturas</h3>
+            <p class="card__text">Gestiona tus asignaturas, profesores y horarios de estudio.</p>
+          </a>
 
           <div class="card">
             <div class="card__icon">

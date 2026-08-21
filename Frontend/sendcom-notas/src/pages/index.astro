@@ -526,6 +526,10 @@ import '../styles/global.css';
           if (data.refreshToken) {
             localStorage.setItem('refreshToken', data.refreshToken);
           }
+          if (data.userInfo) {
+            localStorage.setItem('userId', data.userInfo.id);
+            localStorage.setItem('userRole', data.userInfo.role);
+          }
 
           hideError('loginError');
           window.location.href = '/dashboard';

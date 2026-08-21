@@ -1,0 +1,465 @@
+---
+import "../styles/dashboard.css";
+import "../styles/usuarios.css";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sendcom Notas - Usuarios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+      // @ts-nocheck
+      import { hasValidToken, setupAutoRefresh, apiCall } from "../lib/auth";
+      if (!hasValidToken()) { window.location.href = "/login"; } else { setupAutoRefresh(); }
+      const savedColor = localStorage.getItem("primaryColor");
+      const savedSecondaryColor = localStorage.getItem("secondaryColor");
+      if (savedColor) document.documentElement.style.setProperty('--primary-color', savedColor);
+      if (savedSecondaryColor) document.documentElement.style.setProperty('--secondary-color', savedSecondaryColor);
+    </script>
+  </head>
+  <body>
+    <header class="header">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <a href="/dashboard" class="header__logo"><i class="fas fa-sticky-note"></i><span>Sendcom Notas</span></a>
+      <div class="header__actions">
+        <button class="header__btn" title="Notificaciones"><i class="fas fa-bell"></i></button>
+        <div class="header__user"><i class="fas fa-user-circle" style="font-size: 1.5rem;"></i><span id="userEmail">Admin</span></div>
+        <button class="header__btn" title="Cerrar sesión" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <button class="sidebar__close" id="sidebarClose"><i class="fas fa-times"></i></button>
+        <nav>
+          <ul class="sidebar__menu">
+            <li class="sidebar__menu-item"><a href="/dashboard" class="sidebar__menu-link"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li class="sidebar__menu-item"><a href="/notas" class="sidebar__menu-link"><i class="fas fa-sticky-note"></i><span>Mis Notas</span></a></li>
+            <li class="sidebar__menu-item"><a href="/asignaturas" class="sidebar__menu-link"><i class="fas fa-book"></i><span>Asignaturas</span></a></li>
+            <li class="sidebar__menu-item"><a href="/usuarios" class="sidebar__menu-link active"><i class="fas fa-users"></i><span>Usuarios</span></a></li>
+            <li class="sidebar__menu-item"><a href="#" class="sidebar__menu-link"><i class="fas fa-cogs"></i><span>Configuración</span></a></li>
+            <li class="sidebar__menu-item"><a href="/panelconfig" class="sidebar__menu-link"><i class="fas fa-palette"></i><span>Colores</span></a></li>
+            <div class="sidebar__divider"></div>
+            <li class="sidebar__menu-item"><a href="/" class="sidebar__menu-link"><i class="fas fa-sign-out-alt"></i><span>Cerrar sesión</span></a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <div class="content-header notas-header">
+          <div>
+            <h1>Usuarios</h1>
+            <p>Gestiona los usuarios del sistema</p>
+          </div>
+          <button class="btn-primary" id="newUserBtn"><i class="fas fa-plus"></i><span>Nuevo Usuario</span></button>
+        </div>
+
+        <div class="notas-toolbar">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Buscar usuarios..." /></div>
+          <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="administrador">Admins</button>
+            <button class="filter-btn" data-filter="profesor">Profesores</button>
+            <button class="filter-btn" data-filter="alumno">Alumnos</button>
+          </div>
+        </div>
+
+        <div class="users-table-wrapper" id="usersTableWrapper">
+          <div class="notes-loading" id="usersLoading"><i class="fas fa-spinner fa-spin"></i><p>Cargando usuarios...</p></div>
+          <div class="notes-empty hidden" id="usersEmpty"><i class="fas fa-users"></i><p>No hay usuarios</p></div>
+          <table class="users-table hidden" id="usersTable">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Último acceso</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL: Create/Edit User -->
+    <div class="modal-overlay hidden" id="userModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modalTitle">Nuevo Usuario</h2>
+          <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="userId" />
+          <div class="form-group">
+            <label for="userName">Nombre completo</label>
+            <input type="text" id="userName" placeholder="Ej: Juan Pérez" />
+          </div>
+          <div class="form-group">
+            <label for="userEmailInput">Correo electrónico *</label>
+            <input type="email" id="userEmailInput" placeholder="usuario@email.com" />
+          </div>
+          <div class="form-group" id="passwordGroup">
+            <label for="userPassword">Contraseña <span id="passwordHint" class="password-hint">(mínimo 8 caracteres)</span></label>
+            <input type="password" id="userPassword" placeholder="••••••••" />
+          </div>
+          <div class="form-row">
+            <div class="form-group form-group-half">
+              <label for="userRole">Rol *</label>
+              <select id="userRole">
+                <option value="alumno">Alumno</option>
+                <option value="profesor">Profesor</option>
+                <option value="administrativo">Administrativo</option>
+                <option value="director">Director</option>
+                <option value="administrador">Administrador</option>
+                <option value="apoderado">Apoderado</option>
+              </select>
+            </div>
+            <div class="form-group form-group-half">
+              <label for="userActive">Estado</label>
+              <select id="userActive">
+                <option value="1">Activo</option>
+                <option value="0">Inactivo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="modalCancel">Cancelar</button>
+          <button class="btn-primary" id="modalSave">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Change Password -->
+    <div class="modal-overlay hidden" id="passwordModal">
+      <div class="modal modal-small">
+        <div class="modal-header">
+          <h2>Modificar Contraseña</h2>
+          <button class="modal-close" id="passwordModalClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-user-info" id="passwordUserInfo"></p>
+          <div class="form-group">
+            <label for="newPassword">Nueva contraseña *</label>
+            <input type="password" id="newPassword" placeholder="Mínimo 8 caracteres" />
+          </div>
+          <div class="form-group">
+            <label for="confirmNewPassword">Confirmar contraseña *</label>
+            <input type="password" id="confirmNewPassword" placeholder="Repite la contraseña" />
+          </div>
+          <div class="password-requirements" id="pwdRequirements">
+            <div id="pwd-req-length" class="pwd-req"><i class="fas fa-circle text-xs"></i> Mínimo 8 caracteres</div>
+            <div id="pwd-req-upper" class="pwd-req"><i class="fas fa-circle text-xs"></i> Una mayúscula</div>
+            <div id="pwd-req-lower" class="pwd-req"><i class="fas fa-circle text-xs"></i> Una minúscula</div>
+            <div id="pwd-req-number" class="pwd-req"><i class="fas fa-circle text-xs"></i> Un número</div>
+            <div id="pwd-req-special" class="pwd-req"><i class="fas fa-circle text-xs"></i> Un carácter especial (@$!%*?&)</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="passwordCancelBtn">Cancelar</button>
+          <button class="btn-primary" id="passwordSaveBtn">Cambiar Contraseña</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // @ts-nocheck
+      const API_URL = "http://localhost:5169";
+      let users = [];
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let currentUserRole = '';
+      let passwordUserId = null;
+
+      const ROLE_LABELS = {
+        administrador: 'Administrador', director: 'Director', profesor: 'Profesor',
+        administrativo: 'Administrativo', alumno: 'Alumno', apoderado: 'Apoderado'
+      };
+
+      const ROLE_COLORS = {
+        administrador: '#e74c3c', director: '#9c27b0', profesor: '#2196f3',
+        administrativo: '#ff9800', alumno: '#4caf50', apoderado: '#00bcd4'
+      };
+
+      async function loadUserInfo() {
+        try {
+          const res = await apiCall('/api/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            document.getElementById('userEmail').textContent = data.email;
+            currentUserRole = data.role;
+            if (currentUserRole !== 'administrador' && currentUserRole !== 'director') {
+              document.getElementById('newUserBtn').style.display = 'none';
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function loadUsers() {
+        const loading = document.getElementById('usersLoading');
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/users`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+            credentials: 'include'
+          });
+          if (!res.ok) {
+            if (res.status === 403) {
+              loading.innerHTML = '<i class="fas fa-lock"></i><p>No tienes permiso para ver los usuarios</p>';
+              return;
+            }
+            throw new Error('Error');
+          }
+          users = await res.json();
+          loading.classList.add('hidden');
+          renderUsers();
+        } catch (e) {
+          loading.innerHTML = '<i class="fas fa-exclamation-triangle"></i><p>Error al cargar los usuarios</p>';
+        }
+      }
+
+      function renderUsers() {
+        const table = document.getElementById('usersTable');
+        const empty = document.getElementById('usersEmpty');
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        let filtered = users;
+        if (currentFilter !== 'all') filtered = filtered.filter(u => u.role === currentFilter);
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          filtered = filtered.filter(u => (u.name||'').toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
+        }
+
+        if (filtered.length === 0) { table.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        table.classList.remove('hidden');
+
+        const canEdit = currentUserRole === 'administrador';
+
+        filtered.forEach(user => {
+          const tr = document.createElement('tr');
+          tr.className = !user.is_active ? 'user-row--inactive' : '';
+          const lastLogin = user.last_login
+            ? new Date(user.last_login).toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+            : 'Nunca';
+          const isSelf = user.id === localStorage.getItem('userId');
+
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(user.name || 'Sin nombre')}</strong></td>
+            <td>${escapeHtml(user.email)}</td>
+            <td><span class="role-badge" style="background:${ROLE_COLORS[user.role]||'#666'}">${ROLE_LABELS[user.role]||user.role}</span></td>
+            <td><span class="status-badge ${user.is_active?'status-active':'status-inactive'}">${user.is_active?'Activo':'Inactivo'}</span></td>
+            <td class="cell-date">${lastLogin}</td>
+            <td class="cell-actions">
+              ${canEdit ? `
+                <button class="action-btn action-edit" data-id="${user.id}" title="Editar"><i class="fas fa-pen"></i></button>
+                <button class="action-btn action-toggle" data-id="${user.id}" title="${user.is_active?'Desactivar':'Activar'}" ${isSelf?'disabled':''}><i class="fas fa-${user.is_active?'toggle-on':'toggle-off'}"></i></button>
+                <button class="action-btn action-password" data-id="${user.id}" data-name="${escapeHtml(user.name||user.email)}" title="Modificar contraseña"><i class="fas fa-key"></i></button>
+                <button class="action-btn action-delete" data-id="${user.id}" title="Eliminar" ${isSelf?'disabled':''}><i class="fas fa-trash"></i></button>
+              ` : '<span class="text-muted">—</span>'}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.action-edit').forEach(btn => btn.addEventListener('click', () => openEditModal(btn.dataset.id)));
+        tbody.querySelectorAll('.action-toggle').forEach(btn => btn.addEventListener('click', () => toggleUser(btn.dataset.id)));
+        tbody.querySelectorAll('.action-password').forEach(btn => btn.addEventListener('click', () => openPasswordModal(btn.dataset.id, btn.dataset.name)));
+        tbody.querySelectorAll('.action-delete').forEach(btn => btn.addEventListener('click', () => deleteUser(btn.dataset.id)));
+      }
+
+      function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str||''; return d.innerHTML; }
+
+      async function toggleUser(id) {
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/users/${id}/toggle`, { method:'PATCH', headers:{'Authorization':`Bearer ${token}`}, credentials:'include' });
+          if (res.ok) {
+            const updated = await res.json();
+            const idx = users.findIndex(u => u.id === id);
+            if (idx !== -1) users[idx] = updated;
+            renderUsers();
+          } else {
+            const err = await res.json();
+            alert(err.message || 'Error');
+          }
+        } catch (e) { alert('Error de conexión'); }
+      }
+
+      async function deleteUser(id) {
+        const user = users.find(u => u.id === id);
+        if (!confirm(`¿Eliminar a ${user?.name || user?.email}? Esta acción no se puede deshacer.`)) return;
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/users/${id}`, { method:'DELETE', headers:{'Authorization':`Bearer ${token}`}, credentials:'include' });
+          if (res.ok) { users = users.filter(u => u.id !== id); renderUsers(); }
+          else { const err = await res.json(); alert(err.message || 'Error al eliminar'); }
+        } catch (e) { alert('Error de conexión'); }
+      }
+
+      function openCreateModal() {
+        document.getElementById('modalTitle').textContent = 'Nuevo Usuario';
+        document.getElementById('userId').value = '';
+        document.getElementById('userName').value = '';
+        document.getElementById('userEmailInput').value = '';
+        document.getElementById('userPassword').value = '';
+        document.getElementById('userPassword').required = true;
+        document.getElementById('passwordGroup').style.display = '';
+        document.getElementById('passwordHint').style.display = '';
+        document.getElementById('userRole').value = 'alumno';
+        document.getElementById('userActive').value = '1';
+        document.getElementById('userModal').classList.remove('hidden');
+        document.getElementById('userName').focus();
+      }
+
+      function openEditModal(id) {
+        const user = users.find(u => u.id === id);
+        if (!user) return;
+        document.getElementById('modalTitle').textContent = 'Editar Usuario';
+        document.getElementById('userId').value = user.id;
+        document.getElementById('userName').value = user.name || '';
+        document.getElementById('userEmailInput').value = user.email;
+        document.getElementById('userPassword').value = '';
+        document.getElementById('userPassword').required = false;
+        document.getElementById('passwordGroup').style.display = 'none';
+        document.getElementById('userRole').value = user.role;
+        document.getElementById('userActive').value = user.is_active ? '1' : '0';
+        document.getElementById('userModal').classList.remove('hidden');
+        document.getElementById('userName').focus();
+      }
+
+      async function saveUser() {
+        const id = document.getElementById('userId').value;
+        const name = document.getElementById('userName').value.trim();
+        const email = document.getElementById('userEmailInput').value.trim();
+        const password = document.getElementById('userPassword').value;
+        const role = document.getElementById('userRole').value;
+        const is_active = document.getElementById('userActive').value === '1';
+        if (!email) { document.getElementById('userEmailInput').style.borderColor = '#e74c3c'; return; }
+        const isEdit = !!id;
+        if (!isEdit && (!password || password.length < 8)) { document.getElementById('userPassword').style.borderColor = '#e74c3c'; return; }
+        const url = isEdit ? `${API_URL}/api/users/${id}` : `${API_URL}/api/users`;
+        const method = isEdit ? 'PUT' : 'POST';
+        const token = localStorage.getItem('accessToken');
+        const body = { name, email, role, is_active };
+        if (password) body.password = password;
+        try {
+          const res = await fetch(url, { method, headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`}, credentials:'include', body:JSON.stringify(body) });
+          if (res.ok) {
+            const user = await res.json();
+            if (isEdit) { const idx = users.findIndex(u => u.id === id); if (idx !== -1) users[idx] = user; }
+            else users.unshift(user);
+            renderUsers(); closeModal();
+          } else { const err = await res.json(); alert(err.message || 'Error al guardar'); }
+        } catch (e) { alert('Error de conexión'); }
+      }
+
+      function openPasswordModal(id, name) {
+        passwordUserId = id;
+        document.getElementById('passwordUserInfo').textContent = `Cambiar contraseña de: ${name}`;
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+        updatePwdRequirements();
+        document.getElementById('passwordModal').classList.remove('hidden');
+        document.getElementById('newPassword').focus();
+      }
+
+      function closePasswordModal() {
+        passwordUserId = null;
+        document.getElementById('passwordModal').classList.add('hidden');
+      }
+
+      async function savePassword() {
+        if (!passwordUserId) return;
+        const pwd = document.getElementById('newPassword').value;
+        const confirmPwd = document.getElementById('confirmNewPassword').value;
+
+        if (pwd !== confirmPwd) { alert('Las contraseñas no coinciden'); return; }
+        if (pwd.length < 8) { alert('La contraseña debe tener al menos 8 caracteres'); return; }
+        if (!/[A-Z]/.test(pwd) || !/[a-z]/.test(pwd) || !/\d/.test(pwd) || !/[@$!%*?&]/.test(pwd)) {
+          alert('La contraseña debe contener mayúscula, minúscula, número y carácter especial'); return;
+        }
+
+        try {
+          const token = localStorage.getItem('accessToken');
+          const res = await fetch(`${API_URL}/api/users/${passwordUserId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            credentials: 'include',
+            body: JSON.stringify({ password: pwd, email: users.find(u => u.id === passwordUserId)?.email })
+          });
+          if (res.ok) { closePasswordModal(); alert('Contraseña actualizada correctamente'); }
+          else { const err = await res.json(); alert(err.message || 'Error al cambiar contraseña'); }
+        } catch (e) { alert('Error de conexión'); }
+      }
+
+      function updatePwdRequirements() {
+        const pwd = document.getElementById('newPassword').value;
+        updateReq('pwd-req-length', pwd.length >= 8);
+        updateReq('pwd-req-upper', /[A-Z]/.test(pwd));
+        updateReq('pwd-req-lower', /[a-z]/.test(pwd));
+        updateReq('pwd-req-number', /\d/.test(pwd));
+        updateReq('pwd-req-special', /[@$!%*?&]/.test(pwd));
+      }
+
+      function updateReq(id, ok) {
+        const el = document.getElementById(id);
+        const icon = el?.querySelector('i');
+        if (ok) { el?.classList.add('pwd-req--ok'); el?.classList.remove('pwd-req--pending'); icon?.classList.replace('fa-circle','fa-check-circle'); }
+        else { el?.classList.remove('pwd-req--ok'); el?.classList.add('pwd-req--pending'); icon?.classList.replace('fa-check-circle','fa-circle'); }
+      }
+
+      function closeModal() { document.getElementById('userModal').classList.add('hidden'); }
+
+      document.getElementById('newUserBtn').addEventListener('click', openCreateModal);
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalCancel').addEventListener('click', closeModal);
+      document.getElementById('modalSave').addEventListener('click', saveUser);
+      document.getElementById('passwordModalClose').addEventListener('click', closePasswordModal);
+      document.getElementById('passwordCancelBtn').addEventListener('click', closePasswordModal);
+      document.getElementById('passwordSaveBtn').addEventListener('click', savePassword);
+      document.getElementById('newPassword')?.addEventListener('input', updatePwdRequirements);
+
+      document.getElementById('userModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+      document.getElementById('passwordModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closePasswordModal(); });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderUsers(); });
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderUsers();
+        });
+      });
+
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarClose = document.getElementById('sidebarClose');
+      menuToggle?.addEventListener('click', () => sidebar?.classList.toggle('active'));
+      sidebarClose?.addEventListener('click', () => sidebar?.classList.remove('active'));
+      document.addEventListener('click', (e) => { if (!sidebar?.contains(e.target) && !menuToggle?.contains(e.target)) sidebar?.classList.remove('active'); });
+
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        import("../lib/auth").then(({ clearAuth }) => { clearAuth(); window.location.href = "/login"; });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeModal(); closePasswordModal(); }
+      });
+
+      ['userEmailInput', 'userPassword', 'newPassword', 'confirmNewPassword'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', (e) => { e.target.style.borderColor = ''; });
+      });
+
+      loadUserInfo();
+      loadUsers();
+    </script>
+  </body>
+</html>
