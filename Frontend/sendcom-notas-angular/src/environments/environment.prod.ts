@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.sendcom.com/api',
+  apiUrl: 'http://localhost:5169/api',
 };

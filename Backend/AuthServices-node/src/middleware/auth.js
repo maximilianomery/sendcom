@@ -1,6 +1,9 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sendcom-secret-key-change-in-production-2024';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET no está configurada o es demasiado corta (mínimo 32 caracteres). Configúrala en el archivo .env o como variable de entorno.');
+}
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;

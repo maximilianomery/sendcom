@@ -8,7 +8,7 @@ Sistema completo de autenticación y gestión de usuarios con verificación de e
 - **.NET 10** (C#)
 - **Entity Framework Core** (PostgreSQL / MongoDB)
 - **JWT Authentication** con Refresh Tokens
-- **Argon2id** para hashing de contraseñas
+- **BCrypt** para hashing de contraseñas
 - **SMTP** para emails transaccionales
 
 ### Frontend
@@ -21,7 +21,7 @@ Sistema completo de autenticación y gestión de usuarios con verificación de e
 ### Seguridad
 ✅ Autenticación JWT con tokens de corta duración (15 min)  
 ✅ Refresh tokens HTTP-only (7 días)  
-✅ Hashing Argon2id (resistente a GPU attacks)  
+✅ Hashing BCrypt (con salt automático)  
 ✅ Verificación de email obligatoria  
 ✅ Recuperación de contraseña vía email  
 ✅ Protección contra timing attacks  

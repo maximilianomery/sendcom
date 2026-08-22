@@ -75,17 +75,26 @@ db.exec(`
 try { db.exec(`ALTER TABLE users ADD COLUMN name TEXT DEFAULT ''`); } catch(e) {}
 try { db.exec(`ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'alumno'`); } catch(e) {}
 
-// Ensure admin user exists
+// Ensure admin user exists (credentials via environment variables)
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
-const adminUser = db.prepare('SELECT id FROM users WHERE email = ?').get('maximiliano.mery@gmail.com');
-if (!adminUser) {
-  const id = uuidv4();
-  const hash = bcrypt.hashSync('Admin1234@', 12);
-  db.prepare(`INSERT INTO users (id, email, password_hash, name, role, is_email_verified) VALUES (?, ?, ?, ?, ?, 1)`).run(id, 'maximiliano.mery@gmail.com', hash, 'Maximiliano Mery', 'administrador');
-  console.log('[DB] Admin user created: maximiliano.mery@gmail.com / Admin1234@');
+
+const adminEmail = process.env.ADMIN_EMAIL;
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (adminEmail && adminPassword) {
+  const adminUser = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
+  if (!adminUser) {
+    const id = uuidv4();
+    const hash = bcrypt.hashSync(adminPassword, 12);
+    db.prepare(`INSERT INTO users (id, email, password_hash, name, role, is_email_verified) VALUES (?, ?, ?, ?, ?, 1)`)
+      .run(id, adminEmail, hash, process.env.ADMIN_NAME || 'Admin', 'administrador');
+    console.log(`[DB] Admin user created: ${adminEmail}`);
+  } else {
+    db.prepare(`UPDATE users SET role = 'administrador', is_email_verified = 1, is_active = 1 WHERE email = ?`).run(adminEmail);
+  }
 } else {
-  db.prepare(`UPDATE users SET role = 'administrador', name = 'Maximiliano Mery', is_email_verified = 1, is_active = 1 WHERE email = 'maximiliano.mery@gmail.com'`).run();
+  console.log('[DB] ADMIN_EMAIL/ADMIN_PASSWORD no configuradas: no se crea usuario admin');
 }
 
 module.exports = db;

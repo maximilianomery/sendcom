@@ -1,1 +1,1 @@
-SELECT id, nombre, email, contraseña, rol, activo, fecha_creacion FROM usuarios WHERE email = 'admin@sendcom.com';
+SELECT id, nombre, email, contrasena, rol, activo, fecha_creacion FROM usuarios WHERE email = 'admin@sendcom.com';

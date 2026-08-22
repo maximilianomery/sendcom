@@ -64,8 +64,12 @@ appsettings.*.json
 
 # Database
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
+Backend/AuthServices-node/data/
+Frontend/backend/*.csv
 
 # Environment variables
 .env

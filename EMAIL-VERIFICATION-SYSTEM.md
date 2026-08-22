@@ -137,7 +137,7 @@ Token: abc123...
 
 ### Passwords
 
-- Almacenadas con Argon2id hash
+- Almacenadas con hash BCrypt
 - Frontend valida: longitud, mayúsculas, minúsculas, números, caracteres especiales
 - Backend valida longitud mínima
 

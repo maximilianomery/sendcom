@@ -32,7 +32,7 @@ router.post('/registro', async (req, res) => {
 
     // Crear nuevo usuario
     const result = await pool.query(
-      'INSERT INTO usuarios (nombre, email, contraseña, rol) VALUES ($1, $2, $3, $4) RETURNING id, nombre, email, rol',
+      'INSERT INTO usuarios (nombre, email, contrasena, rol) VALUES ($1, $2, $3, $4) RETURNING id, nombre, email, rol',
       [nombre, email, hashedPassword, 'usuario']
     );
 
@@ -76,7 +76,7 @@ router.post('/login', async (req, res) => {
     const user = result.rows[0];
 
     // Verificar contraseña
-    const validPassword = await bcrypt.compare(contraseña, user.contraseña);
+    const validPassword = await bcrypt.compare(contraseña, user.contrasena);
     if (!validPassword) {
       return res.status(401).json({ error: 'Email o contraseña incorrectos' });
     }

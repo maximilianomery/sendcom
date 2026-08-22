@@ -1,8 +1,15 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const fs = require('fs');
+
+const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:4321,http://localhost:5173,http://localhost:3000,http://localhost:4200')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
 const subjectsRoutes = require('./routes/subjects');
@@ -19,7 +26,7 @@ if (!fs.existsSync(dataDir)) {
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:4321', 'http://localhost:5173', 'http://localhost:3000', 'http://localhost:4200'],
+  origin: corsOrigins,
   credentials: true
 }));
 app.use(express.json());

@@ -1,0 +1,196 @@
+# =============================================================================
+# SendCom - Stack completo
+# =============================================================================
+# Uso (desde la raiz del repo):
+#
+#   1. cp .env.example .env   y completa los secretos (JWT_*, SESSION_SECRET)
+#
+#   2. Levanta el stack que quieras:
+#      docker compose --profile dotnet     up -d   # API .NET + PostgreSQL + 3 frontends
+#      docker compose --profile nodesqlite up -d   # API Node/SQLite + 3 frontends
+#      docker compose --profile expresspg  up -d   # API Express+PG + 3 frontends
+#
+#   Opcional:
+#      --profile mongo         agrega MongoDB (Database:Type=mongodb en la API .NET)
+#
+# NOTA: api-dotnet y api-node-sqlite usan AMBOS el puerto host 5169 (la API Node
+# es un reemplazo drop-in de la .NET para el frontend Astro). No habilites ambos
+# perfiles a la vez.
+#
+# Frontends siempre disponibles: Astro http://localhost:4321,
+# Angular http://localhost:4200, React http://localhost:3000
+# =============================================================================
+
+services:
+
+  # ------------------- Base de datos principal (PostgreSQL) ------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: sendcom_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-authdb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-authdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ------------------- MongoDB (opcional, perfil "mongo") --------------------
+  mongodb:
+    image: mongo:7.0
+    container_name: sendcom_mongodb
+    profiles: ["mongo"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Define MONGO_PASSWORD en .env}
+      MONGO_INITDB_DATABASE: AuthDb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ------------------- API principal (.NET + EF Core) ------------------------
+  api-dotnet:
+    build: ./Backend/AuthServices
+    container_name: sendcom_api_dotnet
+    profiles: ["dotnet"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__Type: ${DOTNET_DB_TYPE:-postgresql}
+      ConnectionStrings__PostgresConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-authdb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__MongoConnection: mongodb://${MONGO_USER:-root}:${MONGO_PASSWORD}@mongodb:27017?authSource=admin
+      Jwt__Secret: ${JWT_SECRET_DOTNET:?Define JWT_SECRET_DOTNET en .env}
+      Cors__AllowedOrigins__0: http://localhost:3000
+      Cors__AllowedOrigins__1: http://localhost:5173
+      Cors__AllowedOrigins__2: http://localhost:4321
+      Cors__AllowedOrigins__3: http://localhost:4200
+      Frontend__Url: http://localhost:4321
+      Email__Enabled: ${EMAIL_ENABLED:-false}
+      Email__SmtpHost: ${EMAIL_SMTP_HOST:-smtp.gmail.com}
+      Email__SmtpPort: ${EMAIL_SMTP_PORT:-587}
+      Email__SmtpUsername: ${EMAIL_USER:-}
+      Email__SmtpPassword: ${EMAIL_PASSWORD:-}
+      Email__FromEmail: ${EMAIL_FROM:-no-reply@sendcom.local}
+    ports:
+      - "5169:5169"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/5169'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ------------------- API alternativa (Node + SQLite) ----------------------
+  # Reemplazo drop-in de la API .NET: mismo puerto y mismos endpoints.
+  # Los datos persisten en el volumen sqlite_data.
+  api-node-sqlite:
+    build: ./Backend/AuthServices-node
+    container_name: sendcom_api_node
+    profiles: ["nodesqlite"]
+    environment:
+      NODE_ENV: production
+      PORT: 5169
+      JWT_SECRET: ${JWT_SECRET_NODE:?Define JWT_SECRET_NODE en .env}
+      CORS_ORIGIN: http://localhost:4321,http://localhost:5173,http://localhost:3000,http://localhost:4200
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+    ports:
+      - "5169:5169"   # conflicto con api-dotnet si activas ambos perfiles
+    volumes:
+      - sqlite_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:5169/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ------------------- API Express + PostgreSQL (contacto/auth sesiones) ----
+  api-express-pg:
+    build: ./Frontend/backend
+    container_name: sendcom_api_express
+    profiles: ["expresspg"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      SERVER_PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: sendcom_db
+      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET en .env}
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4321,http://localhost:3000,http://localhost:4200
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Admin}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:5000/api/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ------------------- Frontend Astro ----------------------------------------
+  web-astro:
+    build:
+      context: ./Frontend/sendcom-notas
+      args:
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:5169}
+    container_name: sendcom_web_astro
+    ports:
+      - "4321:4321"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4321/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ------------------- Frontend Angular --------------------------------------
+  web-angular:
+    build: ./Frontend/sendcom-notas-angular
+    container_name: sendcom_web_angular
+    ports:
+      - "4200:80"
+    restart: unless-stopped
+
+  # ------------------- Frontend React ----------------------------------------
+  web-react:
+    build: ./Frontend/sendcom-react
+    container_name: sendcom_web_react
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  mongo_data:
+  sqlite_data:

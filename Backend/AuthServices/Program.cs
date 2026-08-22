@@ -108,18 +108,14 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", corsPolicyBuilder =>
-    {
-        corsPolicyBuilder
-            .AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader();
-    });
-    
+    var configuredOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+        ?? new[] { "http://localhost:3000", "http://localhost:5173", "http://localhost:4321", "http://localhost:4200" };
+
     options.AddPolicy("AllowWithCredentials", corsPolicyBuilder =>
     {
         corsPolicyBuilder
-            .WithOrigins("http://localhost:3000", "http://localhost:5173", "http://localhost:4321", "http://localhost:4200")
+            .WithOrigins(configuredOrigins)
+            .SetIsOriginAllowedToAllowWildcardSubdomains()
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();
@@ -151,20 +147,11 @@ if (databaseType == "postgresql")
 {
     using (var scope = app.Services.CreateScope())
     {
-        try
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
-            dbContext.Database.Migrate();
-            Console.WriteLine("✓ Migraciones aplicadas");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"✗ Error en migraciones: {ex.Message}");
-        }
+        var dbContext = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        dbContext.Database.Migrate();
+        Console.WriteLine("✓ Migraciones aplicadas");
     }
 }
-
-app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();

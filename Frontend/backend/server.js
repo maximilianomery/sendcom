@@ -6,12 +6,23 @@ const { pool, createTablesIfNotExist, createAdminUser } = require('./db');
 const authRoutes = require('./routes/auth');
 const contactRoutes = require('./routes/contact');
 
+const SESSION_SECRET = process.env.SESSION_SECRET;
+if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
+  console.error('ERROR: SESSION_SECRET no está configurada o es demasiado corta (mínimo 32 caracteres). Configúrala en el archivo .env.');
+  process.exit(1);
+}
+
+const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:4321,http://localhost:3000,http://localhost:4200')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const app = express();
 const PORT = process.env.SERVER_PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: corsOrigins,
   credentials: true
 }));
 
@@ -19,13 +30,17 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // Configurar sesiones
+if (process.env.NODE_ENV === 'production') {
+  console.warn('ADVERTENCIA: express-session está usando MemoryStore, no apto para producción. Usa un store persistente (p. ej. connect-redis).');
+}
 app.use(session({
-  secret: 'tu_clave_secreta_muy_segura_aqui',
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false,
+    secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== 'false',
     httpOnly: true,
+    sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000 // 24 horas
   }
 }));
