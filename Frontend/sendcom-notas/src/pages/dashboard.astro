@@ -1,5 +1,5 @@
 ---
-import "../styles/dashboard.css";
+import "../styles/styles.css";
 ---
 
 <html lang="es">
@@ -142,36 +142,132 @@ import "../styles/dashboard.css";
             <p class="card__text">Gestiona tus asignaturas, profesores y horarios de estudio.</p>
           </a>
 
-          <div class="card">
+          <a href="/usuarios" class="card" style="text-decoration:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;">
             <div class="card__icon">
-              <i class="fas fa-share-alt"></i>
+              <i class="fas fa-users"></i>
             </div>
-            <h3 class="card__title">Compartir</h3>
-            <p class="card__text">Comparte tus notas con otros usuarios de forma segura.</p>
+            <h3 class="card__title">Usuarios</h3>
+            <p class="card__text">Administra los usuarios del sistema, roles y permisos.</p>
+          </a>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-bullhorn"></i></div>
+            <h3 class="card__title">Muro</h3>
+            <p class="card__text">Publica y visualiza avisos importantes de la comunidad.</p>
           </div>
 
-          <div class="card">
-            <div class="card__icon">
-              <i class="fas fa-search"></i>
-            </div>
-            <h3 class="card__title">Buscar</h3>
-            <p class="card__text">Encuentra rápidamente cualquier nota con nuestra potente búsqueda.</p>
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-newspaper"></i></div>
+            <h3 class="card__title">NewsLetter</h3>
+            <p class="card__text">Gestiona y envia newsletters institucionales.</p>
           </div>
 
-          <div class="card">
-            <div class="card__icon">
-              <i class="fas fa-clock"></i>
-            </div>
-            <h3 class="card__title">Historial</h3>
-            <p class="card__text">Accede al historial completo de cambios en tus notas.</p>
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-sms"></i></div>
+            <h3 class="card__title">Alertas SMS</h3>
+            <p class="card__text">Envia alertas y notificaciones por SMS.</p>
           </div>
 
-          <div class="card">
-            <div class="card__icon">
-              <i class="fas fa-lock"></i>
-            </div>
-            <h3 class="card__title">Seguridad</h3>
-            <p class="card__text">Protege tus notas con encriptación de nivel empresarial.</p>
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-clipboard-check"></i></div>
+            <h3 class="card__title">Asistencia Escolar</h3>
+            <p class="card__text">Controla y registra la asistencia de los alumnos.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-download"></i></div>
+            <h3 class="card__title">Descargas</h3>
+            <p class="card__text">Accede a documentos y archivos descargables.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-book-open"></i></div>
+            <h3 class="card__title">Libro de Calificaciones</h3>
+            <p class="card__text">Consulta y administra las calificaciones del curso.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-medkit"></i></div>
+            <h3 class="card__title">Enfermeria</h3>
+            <p class="card__text">Registra atenciones de salud y control medico.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-calendar-alt"></i></div>
+            <h3 class="card__title">Calendario</h3>
+            <p class="card__text">Visualiza fechas importantes y agenda escolar.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-star"></i></div>
+            <h3 class="card__title">Eventos</h3>
+            <p class="card__text">Gestiona y promociona eventos del establecimiento.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-id-card"></i></div>
+            <h3 class="card__title">Hoja de Vida</h3>
+            <p class="card__text">Consulta la ficha personal y trayectoria del alumno.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-clock"></i></div>
+            <h3 class="card__title">Horarios de Clases</h3>
+            <p class="card__text">Consulta los horarios de clases por curso y asignatura.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-comments"></i></div>
+            <h3 class="card__title">Comunicaciones</h3>
+            <p class="card__text">Gestiona los canales de comunicacion con apoderados.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-bell"></i></div>
+            <h3 class="card__title">Notificaciones</h3>
+            <p class="card__text">Administra las notificaciones y alertas del sistema.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-user-check"></i></div>
+            <h3 class="card__title">Asistencias</h3>
+            <p class="card__text">Consulta y registra asistencia diaria del alumnado.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-user-friends"></i></div>
+            <h3 class="card__title">Companeros</h3>
+            <p class="card__text">Conecta y colabora con tus companeros de curso.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-laptop-code"></i></div>
+            <h3 class="card__title">E-Learning</h3>
+            <p class="card__text">Accede a cursos, material digital y clases virtuales.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-file-alt"></i></div>
+            <h3 class="card__title">Examenes</h3>
+            <p class="card__text">Gestiona y resuelve examenes en linea.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-chart-bar"></i></div>
+            <h3 class="card__title">Evaluaciones</h3>
+            <p class="card__text">Revisa resultados y calificaciones de evaluaciones.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-tv"></i></div>
+            <h3 class="card__title">WallScreen</h3>
+            <p class="card__text">Visualiza el muro digital del establecimiento.</p>
+          </div>
+
+          <div class="card" style="cursor:pointer;">
+            <div class="card__icon"><i class="fas fa-ticket-alt"></i></div>
+            <h3 class="card__title">Turnero</h3>
+            <p class="card__text">Administra y consulta la cola de turnos escolares.</p>
           </div>
         </div>
       </main>

@@ -66,8 +66,9 @@ function App() {
   }
 
   if (autenticado) {
-    return (
-      <Router>
+  return (
+    <Router>
+      <div className="app">
         <Header
           autenticado={autenticado}
           usuario={usuario}
@@ -156,80 +157,83 @@ function App() {
           />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
-      </Router>
-    )
+      </div>
+    </Router>
+  )
   }
 
   return (
     <Router>
-      <Header
-        autenticado={autenticado}
-        usuario={usuario}
-        onLogout={handleLogout}
-        menuOpen={menuOpen}
-        onToggleMenu={toggleMenu}
-      />
-      <Menu 
-        isOpen={menuOpen} 
-        onToggle={toggleMenu}
-        autenticado={autenticado}
-        usuario={usuario}
-        onLogout={handleLogout}
-      />
-      <Routes>
-        <Route path="/" element={<Home setMenuOpen={setMenuOpen} menuOpen={menuOpen} toggleMenu={toggleMenu} />} />
-        <Route 
-          path="/servicios" 
-          element={
-            <Services
-              menuOpen={menuOpen}
-              toggleMenu={toggleMenu}
-              autenticado={autenticado}
-              usuario={usuario}
-              onLogout={handleLogout}
-            />
-          } 
+      <div className="app">
+        <Header
+          autenticado={autenticado}
+          usuario={usuario}
+          onLogout={handleLogout}
+          menuOpen={menuOpen}
+          onToggleMenu={toggleMenu}
         />
-        <Route 
-          path="/portafolio" 
-          element={
-            <Portfolio
-              menuOpen={menuOpen}
-              toggleMenu={toggleMenu}
-              autenticado={autenticado}
-              usuario={usuario}
-              onLogout={handleLogout}
-            />
-          } 
+        <Menu 
+          isOpen={menuOpen} 
+          onToggle={toggleMenu}
+          autenticado={autenticado}
+          usuario={usuario}
+          onLogout={handleLogout}
         />
-        <Route 
-          path="/contacto" 
-          element={
-            <Contact
-              menuOpen={menuOpen}
-              toggleMenu={toggleMenu}
-              autenticado={autenticado}
-              usuario={usuario}
-              onLogout={handleLogout}
-            />
-          } 
-        />
-        <Route 
-          path="/acerca-de" 
-          element={
-            <About
-              menuOpen={menuOpen}
-              toggleMenu={toggleMenu}
-              autenticado={autenticado}
-              usuario={usuario}
-              onLogout={handleLogout}
-            />
-          } 
-        />
-        <Route path="/login" element={<Login setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
-        <Route path="/registro" element={<Registro setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<Home setMenuOpen={setMenuOpen} menuOpen={menuOpen} toggleMenu={toggleMenu} />} />
+          <Route 
+            path="/servicios" 
+            element={
+              <Services
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            } 
+          />
+          <Route 
+            path="/portafolio" 
+            element={
+              <Portfolio
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            } 
+          />
+          <Route 
+            path="/contacto" 
+            element={
+              <Contact
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            } 
+          />
+          <Route 
+            path="/acerca-de" 
+            element={
+              <About
+                menuOpen={menuOpen}
+                toggleMenu={toggleMenu}
+                autenticado={autenticado}
+                usuario={usuario}
+                onLogout={handleLogout}
+              />
+            } 
+          />
+          <Route path="/login" element={<Login setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
+          <Route path="/registro" element={<Registro setUsuario={setUsuario} setAutenticado={setAutenticado} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
     </Router>
   )
 }
